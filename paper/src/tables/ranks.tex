@@ -1,0 +1,22 @@
+\begin{table*}[tp]
+\centering\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrrrr@{}}
+\toprule
+& & & & \multicolumn{2}{c}{Adapted MAJ-EVAL} & \multicolumn{2}{c}{Fusion}\\
+\cmidrule(lr){5-6}\cmidrule(l){7-8}
+Dataset & Trait & BGE + Iso & RULERS+RQ & Before & After & No card & CEMS\\\midrule
+COGMED & Familiarity & 0.641 & 0.575 & 0.492 & 0.477 & 0.663 & \textbf{0.699}\\
+ & Meaningfulness & 0.667 & 0.621 & 0.322 & 0.181 & 0.704 & \textbf{0.731}\\
+ & Metaphoricity & 0.871 & 0.786 & 0.688 & 0.616 & 0.888 & \textbf{0.907}\\
+ & Valence & 0.929 & 0.920 & 0.838 & 0.782 & 0.947 & \textbf{0.954}\\
+ & Difficulty & 0.711 & 0.679 & 0.369 & 0.273 & 0.746 & \textbf{0.771}\\
+ & Imageability & 0.734 & 0.675 & 0.264 & 0.197 & 0.767 & \textbf{0.778}\\
+ & Naturalness & 0.647 & 0.609 & 0.444 & 0.418 & 0.695 & \textbf{0.732}\\\midrule
+Wang & Familiarity & 0.583 & 0.728 & 0.736 & 0.717 & 0.637 & \textbf{0.743}\\
+ & Meaningfulness & 0.549 & 0.708 & 0.600 & 0.500 & 0.685 & \textbf{0.730}\\
+ & Metaphoricity & 0.841 & 0.787 & 0.692 & 0.633 & \textbf{0.859} & \textbf{0.859}\\
+\bottomrule
+\end{tabular}
+\caption{Spearman's $\rho$ for Qwen. RQ denotes ridge regression with quantile mapping. Before and After refer to debate. No card uses a single gate and digit scores. Bold marks the highest value at the precision shown.}
+\label{tab:ranks}
+\end{table*}

@@ -1,0 +1,12 @@
+\begin{table*}[t]
+\centering\small
+\begin{tabular}{@{}llcc@{}}\toprule
+Scorer & Dataset & Own cards vs.\ no cards & Qwen cards vs.\ no cards\\\midrule
+Llama-3.1-8B & COGMED & $-0.0050$ $[-0.0083,-0.0018]$ & $-0.0128$ $[-0.0177,-0.0077]$\\
+Llama-3.1-8B & Wang & $-0.0155$ $[-0.0260,-0.0047]$ & $-0.0326$ $[-0.0486,-0.0167]$\\
+Mistral-7B-v0.3 & COGMED & $-0.0028$ $[-0.0062,+0.0007]$ & $-0.0136$ $[-0.0183,-0.0089]$\\
+Mistral-7B-v0.3 & Wang & $-0.0057$ $[-0.0206,+0.0083]$ & $-0.0282$ $[-0.0465,-0.0118]$\\
+\bottomrule\end{tabular}
+\caption{Change in MAE from adding cards under the same single-gate design, with paired 95\% intervals. Each column uses the scorer without cards as its reference. Table~\ref{tab:transfer} compares the two providers directly in full CEMS.}
+\label{tab:specialist}
+\end{table*}

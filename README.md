@@ -1,4 +1,4 @@
-# CEMS: Compositional Evidence-Guided Multi-Agent Scoring for Chinese Figurative Language
+# CEMS: An Evidence-Guided Multi-Agent Framework for Multidimensional Scoring of Chinese Figurative Language
 
 Official code, compressed experiment caches, held-out predictions, and camera-ready paper artifacts for **CEMS**, pairing trait-specialized descriptive evidence extraction with anchored dual-mode scoring and evidence-quality-aware adaptive fusion.
 
@@ -22,7 +22,7 @@ Full 3-backbone results across all 7 methods, ablations, cross-model specialist 
 
 ```text
 CEMS-2026-12-25/
-├── CEMS_main.csv                 # Main Table 2 results (3 backbones × 7 methods)
+├── CEMS_main.csv                 # Main Table 2 results (3 backbones × 7 methods; MAE, RMSE, ρ, QWK)
 ├── CEMS_main.tex                 # LaTeX Table 2 snippet
 ├── SHA256SUMS                    # Checksums for all repository files
 ├── requirements.txt              # Python dependencies
@@ -56,9 +56,9 @@ CEMS-2026-12-25/
 │   └── v2_*/                     # Held-out predictions (.npz) & JSON reports for all runs
 ├── caches/                       # Gzipped raw SQLite caches (each < 5 MB; see caches/README.md)
 └── paper/
-    ├── CEMS_ACL.pdf              # Compiled camera-ready draft (16 pages; 8-page main body)
-    ├── CEMS_ACL.zip              # Clean Overleaf-ready LaTeX source bundle (20 files)
-    └── src/                      # Extracted LaTeX source + PDF figures
+    ├── CEMS_ACL_Long.pdf         # Compiled 4-metric revised ACL long manuscript (16 pages; 8-page main body)
+    ├── CEMS_ACL_4metrics_Source.zip # Overleaf-ready LaTeX source bundle (41 files, incl. tables & figure scripts)
+    └── src/                      # Extracted LaTeX source, tables, CSV data & PDF figures
 ```
 
 ## Quick Start (Zero-GPU Verification)

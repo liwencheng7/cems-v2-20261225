@@ -1,209 +1,57 @@
-\section{Implementation Details}
-\label{app:repro}
-\paragraph{Trait-specialized evidence extraction.}
-Each backbone runs at temperature $0$ with structured JSON decoding (\texttt{xgrammar}, \texttt{disable\_any\_whitespace=true}, capped at $384$ tokens; Qwen3 runs with \texttt{enable\_thinking=false}). Cards are cached per expression and trait without access to human ratings. Rather than coarse verdict buckets that bias scores toward scale extremes, we extract compositional descriptors tailored to each trait:
-\begin{itemize}[nosep,leftmargin=*]
-\item \textit{Metaphoricity}: \texttt{figurative\_level} (\texttt{literal}, \texttt{weak\_figurative}, \texttt{conventional\_metaphor}, \texttt{simile}, \texttt{novel\_metaphor}), \texttt{domain\_conflict}, optional verbatim \texttt{trigger}, \texttt{mapping} (source$\to$target), and \texttt{clue}.
-\item \textit{Familiarity}: \texttt{phrase\_pattern}, optional \texttt{rare\_component}, and \texttt{usage\_note}.
-\item \textit{Meaningfulness}: \texttt{semantic\_link}, \texttt{paraphrase}, and \texttt{link\_note}.
-\item \textit{Valence}: \texttt{modifier\_affect}, \texttt{head\_affect}, optional \texttt{cue\_word}, and \texttt{affect\_note}.
-\item \textit{Difficulty} (original COGMED direction: higher = easier to comprehend, verified via $r{=}{+}0.957$ with meaningfulness): \texttt{cognitive\_step} and \texttt{reasoning\_note}.
-\item \textit{Imageability}: \texttt{modifier\_modality}, \texttt{head\_concreteness}, optional \texttt{sensory\_word}, and \texttt{scene\_note}.
-\item \textit{Naturalness}: \texttt{register} and \texttt{collocation\_note}.
-\end{itemize}
-A deterministic verifier checks optional spans against the input string, flags echoes (explanation contained in input), detects 10-character rubric overlaps, and checks mapping presence on figurative claims. Failing cards trigger a single targeted repair call; the cleaner card is retained, invalid spans are cleared, and the verifier emits $r^{\mathrm{ev}}_{id}\in[0,1]$ (deducting for invalid span, echo, copy, short text, or missing mapping) plus a normalized ordinal structural feature $o_{id}\in[0,1]$ mapped from each trait's primary categorical field.
-
-\paragraph{Dual-mode anchored scoring and retrieval.}
-We normalize frozen BGE-large-zh-v1.5 embeddings and retrieve the top five eligible training expressions by cosine similarity. For both digit-distribution and continuous modes, the prompt presents the expression, rubric, five rated anchors in fixed order, and (for the evidence condition) the card with its primary descriptor ordered first. We deliberately avoid negative warnings mentioning extreme digits ``1'' or ``5'', which we found induce strong token-``1'' priming bias on Llama-3.1-8B-Instruct. Wang predictions operate on the $[1,5]$ working scale and map linearly back to $[1,7]$ for evaluation.
-
-\paragraph{Dual-logit fusion and residual calibration.}
-We fit the smoothed MAE objective (Eq.~\eqref{eq:objective}) with L-BFGS-B on inner out-of-fold predictions ($\epsilon{=}0.03$, $\lambda{=}0.015$, intercept in $[-0.5,0.5]$, coefficients in $[-4,4]$). Cross-trait ridge regression uses $\alpha{=}100$ on standardized features combining all three branches on the other traits $\mathbf{x}_{i,-d}$ and the structural vector $\mathbf{o}_i$, followed by per-trait isotonic regression.
-
-\paragraph{Encoder training.}
-The supervised BGE-large-zh-v1.5 regressor predicts all traits jointly via a shared linear head, optimized with smooth L1 loss ($\beta{=}0.3$) and AdamW (batch size $16$, encoder LR $2{\times}10^{-5}$, head LR $0.002$). Epoch count ($2$, $5$, or $10$) is chosen by inner-fold MAE before retraining on each outer training split.
-
-\paragraph{Rubric baselines.}
-AutoSCORE scores the same verified evidence card directly as a continuous number in $[1,5]$. RULERS produces a score, confidence, three fixed $0\text{--}2$ checklist items per trait, and a verified quote, calibrated either by per-trait isotonic regression or standardized degree-2 polynomial ridge ($\alpha{=}2.5$) with quantile interpolation following \citet[§3.4]{hong2026rulers}.
-
-\paragraph{Computation.}
-Each expression appears once per outer split ($5{,}135$ expression--fold pairs; $28{,}825$ trait--fold pairs across both datasets). Per backbone, self-extraction produces $5{,}765$ audited cards and $115{,}300$ paired scores across four modes (\texttt{rubric/evidence} $\times$ \texttt{digit/continuous}).
-
 \section{Comparisons across Backbones}
 \label{app:transfer}
-In Table~\ref{tab:main}, each backbone extracts its own evidence cards; folds, anchors, retrieval vectors, and supervised encoder predictions remain fixed across backbones, while fusion and calibration are refit per backbone. Table~\ref{tab:pairedmodels} compares CEMS V2 against the strongest competing method in each block.
+\input{tables/pairedmodels}
+\input{tables/specialist}
 
-\begin{table*}[t]
-\centering\small
-\begin{tabular}{@{}lllrr@{}}\toprule
-Collection & Backbone & Comparator & $\Delta$MAE & 95\% CI\\\midrule
-COGMED & Qwen3-14B-AWQ & AutoSCORE (V1) & $-0.0334$ & $[-0.0420, -0.0247]$\\
-COGMED & Llama-3.1-8B & AutoSCORE (V1) & $-0.0530$ & $[-0.0630, -0.0432]$\\
-COGMED & Mistral-7B-v0.3 & AutoSCORE (V2) & $-0.0688$ & $[-0.0788, -0.0589]$\\
-\midrule
-Wang & Qwen3-14B-AWQ & AutoSCORE (V2) & $-0.0304$ & $[-0.0515, -0.0092]$\\
-Wang & Llama-3.1-8B & AutoSCORE (V1) & $-0.2241$ & $[-0.2784, -0.1709]$\\
-Wang & Mistral-7B-v0.3 & AutoSCORE (V2) & $-0.1964$ & $[-0.2395, -0.1526]$\\
-\bottomrule\end{tabular}
-\caption{Paired MAE differences (CEMS V2 minus strongest competitor among all Table~\ref{tab:main} baselines and V1 AutoSCORE) from 2,000 bootstrap samples. Negative values favor CEMS.}
-\label{tab:pairedmodels}
-\end{table*}
+We use the same outer folds, encoder predictions, and neighbors for each backbone. Table~\ref{tab:pairedmodels} compares CEMS with the lowest-error scoring baseline in each block. In the additional control in Table~\ref{tab:specialist}, both Mistral and Llama benefit from cards supplied by Qwen under a single gate. Mistral's own cards show smaller changes, and their intervals include zero on both datasets. Both columns use the same no-card reference.
 
-\paragraph{Self-extraction versus specialist evidence.}
-To separate evidence extraction quality from scoring capacity on smaller backbones, Table~\ref{tab:specialist} holds the Llama-3.1-8B and Mistral-7B scorers fixed while replacing their self-extracted cards with Qwen3-14B's audited cards. Specialist cards produce significant gains across every dataset and mode ($-0.0128$ to $-0.0326$ same-gate; $-0.0178$ to $-0.0510$ full pipeline), allowing both 8B and 7B scorers to surpass the original V1 Qwen3-14B CEMS ($0.2369$ on COGMED, $0.5228$ on Wang).
+\section{Errors by Trait and Rating Band}
+\label{sec:analysis}
+\input{tables/intervals}
+\input{tables/traits}
+\begin{figure*}[t]
+\centering\includegraphics[width=.97\textwidth]{figures/per_trait_delta_mae.pdf}
+\caption{Difference in MAE between Qwen CEMS and each calibrated baseline. Negative values favor CEMS. The panels use the original units of each collection.}\label{fig:delta_mae}
+\end{figure*}
+\input{tables/range}
 
-\begin{table*}[t]
-\centering\small\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}llrrrr@{}}\toprule
-Scorer & Dataset & Self (same gate) & Qwen14 ev.\ (same gate) & Self (full) & Qwen14 ev.\ (full)\\\midrule
-Llama-3.1-8B & COGMED & $-0.0050$ $[-0.0083,-0.0018]$ & $-0.0128$ $[-0.0177,-0.0077]$ & 0.2392 & \textbf{0.2324}\\
-Llama-3.1-8B & Wang & $-0.0155$ $[-0.0260,-0.0047]$ & $-0.0326$ $[-0.0486,-0.0167]$ & 0.5233 & \textbf{0.5071}\\
-Mistral-7B-v0.3 & COGMED & $-0.0028$ $[-0.0062,+0.0007]$ & $-0.0136$ $[-0.0183,-0.0089]$ & 0.2446 & \textbf{0.2319}\\
-Mistral-7B-v0.3 & Wang & $-0.0057$ $[-0.0206,+0.0083]$ & $-0.0282$ $[-0.0465,-0.0118]$ & 0.5408 & \textbf{0.5048}\\
-\bottomrule\end{tabular}
-\caption{Cross-model specialist evidence ablation. Middle columns report paired $\Delta$MAE (\texttt{bld\_ev\_v1\_iso} minus \texttt{bld\_rub\_v1\_iso}) with 95\% bootstrap CIs; right columns report full \texttt{bld\_ev\_dual\_ord\_iso} MAE.}
-\label{tab:specialist}
-\end{table*}
+The comparison with the digit-based single gate in Table~\ref{tab:intervals} includes changes to the scoring modes, gates, and residual features. Table~\ref{tab:traits} breaks this comparison down by trait. On Wang, familiarity accounts for the largest absolute change ($0.651$ to $0.550$). On COGMED, the largest change is in metaphoricity ($0.271$ to $0.241$).
 
-\section{Supplementary Results}
-Table~\ref{tab:audit} summarizes deterministic card verification across all three backbones. Table~\ref{tab:intervals} lists paired differences between Qwen3-14B CEMS V2 and each baseline. Table~\ref{tab:traits} and Figure~\ref{fig:delta_mae} report per-trait MAE, and Table~\ref{tab:range} groups errors by training quartile.
-
-\begin{table*}[t]\centering\scriptsize\setlength{\tabcolsep}{3.5pt}\begin{tabular}{@{}lllrrrrr@{}}\toprule
-Backbone & Collection & Trait & Records & Passed (\%) & Echo & Copy & Repaired\\\midrule
-Qwen3-14B-AWQ & COGMED & Familiarity & 671 & 671 (100.0\%) & 0 & 0 & 4\\
-Qwen3-14B-AWQ & COGMED & Meaningfulness & 671 & 671 (100.0\%) & 0 & 0 & 0\\
-Qwen3-14B-AWQ & COGMED & Metaphoricity & 671 & 620 (92.4\%) & 48 & 0 & 54\\
-Qwen3-14B-AWQ & COGMED & Valence & 671 & 665 (99.1\%) & 6 & 0 & 10\\
-Qwen3-14B-AWQ & COGMED & Difficulty & 671 & 671 (100.0\%) & 0 & 0 & 0\\
-Qwen3-14B-AWQ & COGMED & Imageability & 671 & 669 (99.7\%) & 0 & 0 & 11\\
-Qwen3-14B-AWQ & COGMED & Naturalness & 671 & 671 (100.0\%) & 0 & 0 & 0\\
-Qwen3-14B-AWQ & Wang & Familiarity & 356 & 356 (100.0\%) & 0 & 0 & 0\\
-Qwen3-14B-AWQ & Wang & Meaningfulness & 356 & 356 (100.0\%) & 0 & 0 & 0\\
-Qwen3-14B-AWQ & Wang & Metaphoricity & 356 & 345 (96.9\%) & 11 & 0 & 11\\\midrule
-Llama-3.1-8B & COGMED & All 7 traits & 4697 & 4538 (96.6\%) & 72 & 25 & 806\\
-Llama-3.1-8B & Wang & All 3 traits & 1068 & 997 (93.4\%) & 20 & 8 & 126\\
-Mistral-7B-v0.3 & COGMED & All 7 traits & 4697 & 4165 (88.7\%) & 0 & 445 & 559\\
-Mistral-7B-v0.3 & Wang & All 3 traits & 1068 & 1037 (97.1\%) & 0 & 31 & 35\\
-\bottomrule\end{tabular}\caption{Deterministic evidence-card audit across all three backbones. Echo counts explanations contained in the input; Copy counts 10-character rubric overlaps. For Mistral COGMED, copies concentrate on valence (264) and naturalness (151).}\label{tab:audit}\end{table*}
-
-\begin{table*}[t]\centering\small\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}lrrrr@{}}\toprule
-Collection & Baseline & $\Delta$MAE & 95\% CI & $\Delta$RMSE\\\midrule
-COGMED & BGE raw & $-0.0380$ & $[-0.0456, -0.0303]$ & $-0.0463$\\
-COGMED & BGE + Iso & $-0.0343$ & $[-0.0413, -0.0270]$ & $-0.0413$\\
-COGMED & AutoSCORE (V2) & $-0.0380$ & $[-0.0452, -0.0308]$ & $-0.0543$\\
-COGMED & RULERS & $-0.0501$ & $[-0.0599, -0.0402]$ & $-0.0694$\\
-COGMED & Ridge--quantile & $-0.0819$ & $[-0.0959, -0.0685]$ & $-0.1188$\\
-COGMED & Fusion w/o cards (\texttt{dig\_rub}) & $-0.0136$ & $[-0.0189, -0.0081]$ & $-0.0165$\\
-COGMED & Fusion w/o cards (\texttt{bld\_rub}) & $-0.0097$ & $[-0.0152, -0.0044]$ & $-0.0111$\\
-COGMED & CEMS V1 (old) & $-0.0074$ & $[-0.0128, -0.0021]$ & $-0.0087$\\
-Wang & BGE raw & $-0.1726$ & $[-0.2141, -0.1326]$ & $-0.2250$\\
-Wang & BGE + Iso & $-0.1269$ & $[-0.1653, -0.0900]$ & $-0.2066$\\
-Wang & AutoSCORE (V2) & $-0.0304$ & $[-0.0515, -0.0092]$ & $-0.0678$\\
-Wang & RULERS & $-0.0872$ & $[-0.1230, -0.0527]$ & $-0.1610$\\
-Wang & Ridge--quantile & $-0.1453$ & $[-0.1842, -0.1070]$ & $-0.1851$\\
-Wang & Fusion w/o cards (\texttt{dig\_rub}) & $-0.0597$ & $[-0.0899, -0.0310]$ & $-0.1057$\\
-Wang & Fusion w/o cards (\texttt{bld\_rub}) & $-0.0389$ & $[-0.0626, -0.0160]$ & $-0.0813$\\
-Wang & CEMS V1 (old) & $-0.0347$ & $[-0.0560, -0.0145]$ & $-0.0584$\\
-\bottomrule\end{tabular}\caption{Qwen3-14B-AWQ paired differences (CEMS V2 minus baseline) from 2,000 group bootstrap samples.}\label{tab:intervals}\end{table*}
-
-\begin{table*}[t]\centering\small\setlength{\tabcolsep}{3.5pt}\begin{tabular}{@{}lrrrrrrr@{}}\toprule
-Trait & Rubric & Evidence & AutoSCORE & RULERS & BGE Iso & No cards & CEMS V2\\\midrule
-\multicolumn{8}{@{}l}{\textit{COGMED}}\\
-Familiarity & 0.424 & 0.415 & 0.387 & 0.376 & 0.370 & 0.356 & \textbf{0.335}\\
-Meaningfulness & 0.304 & 0.307 & 0.240 & 0.252 & 0.233 & 0.220 & \textbf{0.211}\\
-Metaphoricity & 0.434 & 0.393 & 0.294 & 0.332 & 0.294 & 0.271 & \textbf{0.241}\\
-Valence & 0.243 & 0.261 & 0.209 & 0.219 & 0.251 & 0.201 & \textbf{0.189}\\
-Difficulty & 0.235 & 0.232 & 0.192 & 0.208 & 0.191 & 0.182 & \textbf{0.172}\\
-Imageability & 0.280 & 0.316 & 0.247 & 0.266 & 0.217 & 0.204 & \textbf{0.200}\\
-Naturalness & 0.353 & 0.373 & 0.305 & 0.304 & 0.292 & 0.269 & \textbf{0.258}\\
-\multicolumn{8}{@{}l}{\textit{Wang}}\\
-Familiarity & 0.654 & 0.586 & 0.572 & 0.600 & 0.721 & 0.651 & \textbf{0.550}\\
-Meaningfulness & 0.638 & 0.619 & 0.625 & 0.613 & 0.747 & 0.637 & \textbf{0.593}\\
-Metaphoricity & 0.472 & 0.374 & 0.358 & 0.512 & 0.377 & 0.356 & \textbf{0.321}\\
-\bottomrule\end{tabular}\caption{Held-out MAE by trait for Qwen3-14B-AWQ. Rubric and Evidence columns show standalone digit-mode predictions; AutoSCORE uses V2 cards; No cards is \texttt{dig\_rub\_v1\_iso}. Bold marks the lowest MAE in each row (10/10 traits favor CEMS V2).}\label{tab:traits}\end{table*}
-
-\begin{figure*}[t]\centering\includegraphics[width=.96\textwidth]{figures/per_trait_delta_mae.pdf}
-\caption{Trait-level changes in MAE for CEMS V2 minus three calibrated baselines (Qwen3-14B-AWQ). Negative values favor CEMS on all ten traits.}\label{fig:delta_mae}\end{figure*}
-
-\begin{table*}[t]\centering\small\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}lrrrrrrr@{}}\toprule
-Collection & Band & Pairs & AutoSCORE & RULERS & BGE Iso & No cards & CEMS V2\\\midrule
-COGMED & Lower & 1203 & 0.356 & 0.378 & 0.339 & 0.310 & \textbf{0.289}\\
-COGMED & Middle & 2299 & 0.210 & 0.217 & 0.213 & 0.209 & \textbf{0.201}\\
-COGMED & Upper & 1195 & 0.290 & 0.301 & 0.286 & 0.241 & \textbf{0.224}\\
-Wang & Lower & 271 & 0.597 & 0.662 & 0.781 & 0.675 & \textbf{0.591}\\
-Wang & Middle & 532 & 0.487 & 0.529 & 0.569 & 0.539 & \textbf{0.474}\\
-Wang & Upper & 265 & 0.501 & 0.579 & 0.539 & 0.435 & \textbf{0.410}\\
-\bottomrule\end{tabular}\caption{Macro MAE by rating band (training quartiles computed per trait and outer fold). Bold marks the lowest MAE in each row.}\label{tab:range}\end{table*}
+Figure~\ref{fig:delta_mae} shows how the choice of comparator affects this interpretation. On Wang, the largest gain over the calibrated encoder occurs for familiarity, while the largest gain over RULERS occurs for metaphoricity. Table~\ref{tab:range} further shows that CEMS and AutoSCORE are close at the low end of the Wang scale. Their errors differ by $0.006$ in the lower band and $0.091$ in the upper band.
 
 \section{When the Predictors Disagree}
 \label{sec:cases}
-Consider two sentences containing \han{盔甲} (\emph{kuījiǎ}, ``armor''): \han{这种服装是盔甲} (literal, human mean $1.79$) and \han{皮肤像盔甲} (simile, human mean $4.90$). Under V2-Clean, Qwen3-14B's continuous Scoring Agent already separates them ($1.84$ vs.\ $5.20$ after calibration), and the calibrated encoder gives $1.45$ and $5.63$. CEMS V2 combines both signals cleanly to predict $2.01$ and $5.27$.
-
-For \han{皮肤是盔甲} (novel metaphor, human mean $5.28$), the Evidence Agent correctly tags \texttt{novel\_metaphor} and \texttt{domain\_conflict=true}, yet the continuous scorer alone under-predicts at $1.84$ (digit mode predicts $5.17$). Blending digit and continuous modes alongside the encoder ($6.17$) lifts CEMS V2 to $3.83$---highlighting why dual-mode scoring guards against single-mode failures. For \han{婚外情是胡椒} (human mean $6.28$), the card flags \texttt{novel\_metaphor} and CEMS predicts $5.36$ (vs.\ calibrated encoder $5.97$).
-
-\section{Item-Level Comparisons}
-Table~\ref{tab:items} compares tolerance overlap with BGE across thresholds. Averaging absolute errors across traits within each expression, CEMS V2 beats AutoSCORE (V2) on $441/671$ COGMED phrases and $190/356$ Wang sentences, and beats RULERS on $438/671$ phrases and $204/356$ sentences.
-
-\begin{table*}[t]\centering\small\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}lrrrrr@{}}\toprule
-Collection & Tolerance & Both & CEMS only & BGE only & Neither\\\midrule
-COGMED & 0.25 & 19 & 67 & 31 & 554\\
-COGMED & 0.50 & 258 & 128 & 62 & 223\\
-COGMED & 0.75 & 482 & 74 & 39 & 76\\
-Wang & 0.25 & 1 & 13 & 15 & 327\\
-Wang & 0.50 & 48 & 51 & 32 & 225\\
-Wang & 0.75 & 125 & 60 & 24 & 147\\
-\bottomrule\end{tabular}\caption{Expressions meeting each tolerance on every trait (raw BGE for COGMED, calibrated BGE for Wang).}\label{tab:items}\end{table*}
-
-\section{How the Two Agents Exchange Evidence}
 \label{app:agents}
-For \han{市场嗅潮流} (\texttt{cogmed\_2\_23}, fold 0), the Evidence Agent now outputs an audited MIPVU card for metaphoricity rather than repeating the input phrase: \texttt{figurative\_level=novel\_metaphor}, \texttt{domain\_conflict=true}, \texttt{trigger=``\han{嗅}''}, \texttt{mapping=``\han{生物感官$\to$市场能力}''}, and \texttt{clue=``\han{市场像生物一样有嗅觉，能感知潮流}''}. The Scoring Agent reads this card with five rated examples and outputs $p_{1..5}=[0,0,0.301,0.657,0.042]$ ($q^{\mathrm{dig}}{=}3.74$, $H{=}0.77$) and $q^{\mathrm{cnt}}{=}3.28$ ($q{=}3.51$). Against a human mean of $3.20$, CEMS V2 predicts $3.27$ (error $0.07$).
+For the market phrase in Figure~\ref{fig:framework}, the evidence agent identifies \han{嗅} (\emph{xiù}, “sniff”) as the trigger. It describes how an organism's sensory ability is transferred to the market. The scorer assigns probabilities of $0.301$, $0.657$, and $0.042$ to digits three through five. This yields an expectation of $3.74$. The continuous estimate of $3.28$ is already close to the human mean of $3.20$. After fusion and calibration the prediction is $3.27$.
 
-\begin{table*}[t]\centering\small
-\begin{tabular}{@{}llrrrr@{}}\toprule
-Collection & Predictor & Both & With card only & Without card only & Neither\\\midrule
-COGMED & Qwen alone (\texttt{cnt}) & 213 & 82 & 84 & 292\\
-COGMED & Fusion (\texttt{bld\_v1}) & 302 & 68 & 69 & 232\\
-COGMED & Fusion (\texttt{cnt\_v1}) & 322 & 68 & 54 & 227\\
-Wang & Qwen alone (\texttt{cnt}) & 61 & 32 & 25 & 238\\
-Wang & Fusion (\texttt{bld\_v1}) & 67 & 31 & 24 & 234\\
-Wang & Fusion (\texttt{cnt\_v1}) & 70 & 24 & 22 & 240\\
-\bottomrule
-\end{tabular}
-\caption{Overlap between items meeting the half-point tolerance on every trait with and without verified evidence cards (Qwen3-14B-AWQ).}\label{tab:overlap}
-\end{table*}
+The scorer can also be more accurate on its own. For \han{这种服装是盔甲} (\emph{zhè zhǒng fúzhuāng shì kuījiǎ}, “this garment is armor”) and \han{皮肤像盔甲} (\emph{pífū xiàng kuījiǎ}, “skin is like armor”), readers assign metaphoricity ratings of $1.79$ and $4.90$. The calibrated continuous scorer gives $1.84$ and $5.20$, closer than the full model's $2.01$ and $5.27$ in both cases.
+
+Removing the comparison marker gives \han{皮肤是盔甲} (\emph{pífū shì kuījiǎ}, “skin is armor”). The card identifies a novel metaphor, yet the continuous scorer gives $1.84$. The digit estimate of $5.17$ is much closer to the human mean of $5.28$ than the final prediction of $3.83$. Even when the card captures the intended reading, a low continuous estimate can pull the final prediction away from the better estimate.
+
+\section{Selecting Expressions for a Study}
+\input{tables/joint}
+\input{tables/debateci}
+\input{tables/items}
+\input{tables/overlap}
+Researchers selecting stimuli may need every rating to fall within a tolerance. For each item we therefore take the maximum absolute error over traits. At a tolerance of half a point, CEMS meets this criterion for 386 phrases and 99 sentences (Table~\ref{tab:joint}). The thresholds apply in the original units and the criterion involves seven traits for phrases and three for sentences.
+
+Across traits, CEMS has lower mean absolute error than AutoSCORE on 441 of 671 phrases and 190 of 356 sentences. Against RULERS the counts are 438 and 204.
+
+The sets of eligible items differ between models. On COGMED, calibrated CEMS meets the half-point criterion for 128 phrases that raw BGE misses, while BGE meets it for 62 that CEMS misses (Table~\ref{tab:items}). Even a small change in counts can conceal substantial turnover. For the single gate with averaged scores, adding cards brings 68 phrases within tolerance and moves 69 out of tolerance (Table~\ref{tab:overlap}).
 
 \section{Adapting MAJ-EVAL to Human Ratings}
 \label{app:debate}
-Our MAJ-EVAL adaptation \citep{chen2026maj} uses the same three personas across backbones without rated examples. With Qwen3-14B-AWQ, debate increases raw MAE from $0.651$ to $0.720$ on COGMED and from $1.298$ to $1.380$ on Wang. After calibration, post-debate averages exceed CEMS V2 MAE by $0.1415$ on COGMED (95\% CI $[0.1281,0.1545]$) and $0.1392$ on Wang ($[0.1003,0.1779]$).
+We use the same three evaluator personas for all backbones \citep{chen2026maj}. Each judge first scores the item independently. The judges then see the other responses and may revise their scores. Neither stage provides rated examples. For Qwen, the uncalibrated MAE increases from $0.651$ to $0.720$ on COGMED and from $1.298$ to $1.380$ on Wang. After calibration, the post-debate MAE exceeds that of CEMS by $0.1415$ on phrases (95\% interval $[0.1281,0.1545]$) and $0.1392$ on sentences ($[0.1003,0.1779]$). The comparison between the two judging stages holds the available supervision fixed (Table~\ref{tab:debateci}). On COGMED, the paired intervals for all three models lie above zero. On Wang, only Qwen shows a clear increase in error. The two smaller models show changes in opposite directions and both intervals span zero.
 
-\section{Training Budgets with Qwen}\label{app:budgets}
+\section{Training Budgets with Qwen}
+\label{app:budgets}
 \input{tables/budget}
-Nested training subsets retain $25\%$, $50\%$, and $100\%$ of training groups per split (seed 20261217) with fixed outer test folds. We reuse the audited Qwen3-14B evidence cards and re-score all four modes against the budget-restricted anchors, pairing them with the retrained encoders and retrieval pools.
+\input{tables/budgetci}
+For each split we sample nested sets of training groups with seed 20261217. We keep test items and rating-independent cards fixed, retrain the encoder, restrict retrieval to the selected groups, and score each item again with the new examples. The full-budget predictions in Table~\ref{tab:budget} are identical to those used in Table~\ref{tab:main}.
 
-At $25\%$, full CEMS (matching Table~\ref{tab:main}, including ordinal residual adjustment $\mathbf{o}_i$) cuts MAE below the two-branch model from $0.329$ to $0.296$ on COGMED ($-0.0322$, $[-0.0426,-0.0213]$) and from $0.673$ to $0.547$ on Wang ($-0.1266$, $[-0.1736,-0.0831]$). At $50\%$, reductions are $-0.0317$ ($[-0.0412,-0.0221]$) and $-0.0841$ ($[-0.1145,-0.0568]$); at $100\%$, $-0.0138$ ($[-0.0204,-0.0074]$) and $-0.0588$ ($[-0.0873,-0.0311]$), matching Table~\ref{tab:main} exactly ($0.2296$ and $0.4881$). Against unconstrained cross-trait ridge stacking ($\alpha{=}1$ over all $3D$ branch predictions), CEMS wins significantly at every COGMED budget ($-0.0180$, $[-0.0254,-0.0108]$; $-0.0095$, $[-0.0149,-0.0042]$; $-0.0082$, $[-0.0117,-0.0042]$) and at $25\%$ Wang ($-0.0383$, $[-0.0657,-0.0102]$), leads modestly at $50\%$ Wang ($-0.0045$, $[-0.0241,+0.0152]$), and trails insignificantly at $100\%$ Wang ($+0.0091$, $[-0.0060,+0.0251]$), reflecting lower overfitting pressure when data are abundant and $D{=}3$.
+The two-source model uses a single gate on neighbors and cross-trait correction. It omits the scorer, digit entropy, and card features. Ridge stacking instead uses all three sources and all traits, with a penalty of one. At full budget, ridge has a small advantage on Wang in both MAE and rank correlation ($0.781$ versus $0.777$). The paired MAE interval spans zero (Table~\ref{tab:budgetci}).
 
-\section{Rank Correlations by Trait for Qwen}
+\section{Rank Correlations by Trait}
 \label{app:ranks}
-Table~\ref{tab:ranks} reports within-trait Spearman's $\rho$ on held-out expressions. CEMS V2 achieves the highest $\rho$ on all ten evaluated traits.
-
-\begin{table*}[p]
-\centering\small
-\begin{tabular}{@{}llrrrrrr@{}}
-\toprule
-& & & & \multicolumn{2}{c}{Adapted MAJ-EVAL} & \multicolumn{2}{c}{Fusion}\\
-\cmidrule(lr){5-6}\cmidrule(l){7-8}
-Dataset & Trait & BGE Iso & RULERS+RQ & Before & After & No ev. & CEMS V2\\\midrule
-COGMED & Familiarity & 0.641 & 0.575 & 0.492 & 0.477 & 0.663 & \textbf{0.699}\\
- & Meaningfulness & 0.667 & 0.621 & 0.322 & 0.181 & 0.704 & \textbf{0.731}\\
- & Metaphoricity & 0.871 & 0.786 & 0.688 & 0.616 & 0.888 & \textbf{0.907}\\
- & Valence & 0.929 & 0.920 & 0.838 & 0.782 & 0.947 & \textbf{0.954}\\
- & Difficulty & 0.711 & 0.679 & 0.369 & 0.273 & 0.746 & \textbf{0.771}\\
- & Imageability & 0.734 & 0.675 & 0.264 & 0.197 & 0.767 & \textbf{0.778}\\
- & Naturalness & 0.647 & 0.609 & 0.444 & 0.418 & 0.695 & \textbf{0.732}\\\midrule
-Wang & Familiarity & 0.583 & 0.728 & 0.736 & 0.717 & 0.637 & \textbf{0.743}\\
- & Meaningfulness & 0.549 & 0.708 & 0.600 & 0.500 & 0.685 & \textbf{0.730}\\
- & Metaphoricity & 0.841 & 0.787 & 0.692 & 0.633 & 0.859 & \textbf{0.859}\\
-\bottomrule
-\end{tabular}
-\caption{Spearman's $\rho$ between held-out predictions and participant means (Qwen3-14B-AWQ). No ev.\ denotes \texttt{dig\_rub\_v1\_iso}. Bold marks the highest $\rho$ in each row.}
-\label{tab:ranks}
-\end{table*}
+\input{tables/ranks}
+Table~\ref{tab:ranks} compares systems within each trait. On Wang, metaphoricity has the same displayed rank correlation for CEMS and the digit-based single gate, even though their MAEs differ by $0.035$. A model can place expressions in a similar order while assigning them different positions on the scale.

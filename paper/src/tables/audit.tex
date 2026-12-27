@@ -1,0 +1,18 @@
+\begin{table*}[t]\centering\scriptsize\setlength{\tabcolsep}{3.5pt}\begin{tabular}{@{}lllrrrrr@{}}\toprule
+Backbone & Collection & Trait & Records & Passed (\%) & Echo & Copy & Repaired\\\midrule
+Qwen3-14B-AWQ & COGMED & Familiarity & 671 & 671 (100.0\%) & 0 & 0 & 4\\
+Qwen3-14B-AWQ & COGMED & Meaningfulness & 671 & 671 (100.0\%) & 0 & 0 & 0\\
+Qwen3-14B-AWQ & COGMED & Metaphoricity & 671 & 620 (92.4\%) & 48 & 0 & 54\\
+Qwen3-14B-AWQ & COGMED & Valence & 671 & 665 (99.1\%) & 6 & 0 & 10\\
+Qwen3-14B-AWQ & COGMED & Difficulty & 671 & 671 (100.0\%) & 0 & 0 & 0\\
+Qwen3-14B-AWQ & COGMED & Imageability & 671 & 669 (99.7\%) & 0 & 0 & 11\\
+Qwen3-14B-AWQ & COGMED & Naturalness & 671 & 671 (100.0\%) & 0 & 0 & 0\\
+Qwen3-14B-AWQ & Wang & Familiarity & 356 & 356 (100.0\%) & 0 & 0 & 0\\
+Qwen3-14B-AWQ & Wang & Meaningfulness & 356 & 356 (100.0\%) & 0 & 0 & 0\\
+Qwen3-14B-AWQ & Wang & Metaphoricity & 356 & 345 (96.9\%) & 11 & 0 & 11\\\midrule
+Llama-3.1-8B & COGMED & All 7 traits & 4697 & 4538 (96.6\%) & 72 & 25 & 806\\
+Llama-3.1-8B & Wang & All 3 traits & 1068 & 997 (93.4\%) & 20 & 8 & 126\\
+Mistral-7B-v0.3 & COGMED & All 7 traits & 4697 & 4165 (88.7\%) & 0 & 445 & 559\\
+Mistral-7B-v0.3 & Wang & All 3 traits & 1068 & 1037 (97.1\%) & 0 & 31 & 35\\
+\bottomrule\end{tabular}\caption{Card checks after at most one revision. Echo counts explanations contained in the expression. Copy counts ten-character matches with the rubric. Repaired counts accepted revisions. Pass rates reflect compliance with the checks.}
+\label{tab:audit}\end{table*}

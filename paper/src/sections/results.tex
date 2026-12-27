@@ -1,36 +1,59 @@
 \section{Results}
 \label{sec:results}
 
-\subsection{Agreement with Human Ratings}
-CEMS achieves the lowest MAE and the highest Spearman's $\rho$ in all six backbone--dataset blocks (Table~\ref{tab:main}). With Qwen3-14B-AWQ, CEMS reaches $0.2296$ on COGMED and $0.4881$ on Wang, improving on AutoSCORE (V2 cards) by $0.0380$ and $0.0304$, respectively (Appendix~\ref{app:transfer}). On Llama-3.1-8B, CEMS lowers MAE from $0.3305$ to $0.2392$ on phrases and from $0.7529$ to $0.5233$ on sentences. The largest absolute reduction appears with Mistral-7B-v0.3 on Wang, where MAE drops from $0.7371$ (AutoSCORE) to $0.5408$.
+\subsection{Main Results}
+CEMS achieves the lowest MAE and RMSE and the highest Spearman’s $\rho$ and QWK for each backbone on both datasets (Table~\ref{tab:main}). AutoSCORE is the closest competitor by MAE in five of the six settings. The exception is Llama on Wang, where RULERS with ridge regression and quantile mapping comes closest. This is also where CEMS makes its largest gain over the strongest competing scorer, reducing MAE from $0.750$ to $0.523$ (Appendix~\ref{app:transfer}).
 
-Fusion also narrows the gap between backbones. On Wang, switching from Qwen to Mistral increases rubric-only MAE by $0.3516$ points, whereas CEMS error increases by $0.0527$ points. On COGMED, the corresponding gap shrinks from $0.0775$ to $0.0150$.
+\input{tables/ablation}
+AutoSCORE and CEMS use the same evidence cards. With Qwen on Wang, their rank correlations with human ratings differ by only $0.011$, yet their MAEs differ by $0.030$. Their predictions correlate at $\rho=0.900$ with each other. They often rank expressions similarly but differ in how far apart to place them on the scale. This distinction matters when selecting sentences that should be closely matched on one trait and far apart on another.
 
+The additional metrics reveal a difference between predicting a mean rating and recovering its nearest scale point. For Llama on Wang, AutoSCORE has a lower RMSE than the ridge--quantile variant of RULERS ($1.0241$ vs.\ $1.0334$), while RULERS achieves higher QWK ($0.6978$ vs.\ $0.6337$). CEMS improves on both, with an RMSE of $0.7224$ and a QWK of $0.7838$.
+
+On Wang, replacing Qwen with Mistral increases rubric-only MAE by $0.352$ points. With CEMS, the gap narrows to $0.053$. The models share two strong predictors, so some convergence is to be expected. We compare CEMS with these shared predictors alone in Section~\ref{sec:budget}.
+
+The calibrated encoder gives a second point of comparison. With Qwen, CEMS reduces MAE from $0.264$ to $0.230$ on phrases and from $0.615$ to $0.488$ on sentences. The improvement extends to ranking on all ten dataset--trait pairs (Appendix~\ref{app:ranks}). On Wang, the largest change is in familiarity, where $\rho$ rises from $0.583$ to $0.743$. For metaphoricity the encoder already ranks sentences well, and the gain is only $0.018$.
+
+\subsection{Ablation Study}
+We use Qwen to examine where the changes in error arise (Table~\ref{tab:ablation}). All rows in this table use both scoring modes. The standalone scorer without cards also uses a different prompt from the digit-only reference in Table~\ref{tab:main}.
+
+For the scorer alone, a card improves sentence ratings but raises phrase MAE from $0.284$ to $0.292$. The pattern changes after fusion. Holding the single gate and residual model design fixed, cards lower MAE by $0.0101$ on phrases and $0.0296$ on sentences. Both paired intervals exclude zero (Appendix~\ref{app:ablation}). The single-gate model benefits on all ten traits (Table~\ref{tab:traitcards}).
+
+Imageability illustrates the reversal. With a card, the standalone scorer makes larger errors on this trait ($0.273$ versus $0.240$). Once the scorer is combined with the encoder and neighbors, the same change lowers error from $0.201$ to $0.195$. The value of a card depends on how the score is used.
+
+To separate the two uses of retrieved examples, we keep them in the scoring prompt and vary whether their ratings enter the prediction directly. Adding their mean as a separate prediction lowers phrase MAE from $0.2414$ to $0.2356$. Letting the local weight vary lowers it further to $0.2323$. Neither step lowers sentence MAE. On Wang the larger reduction comes from using the other traits to predict residual errors.
+
+\subsection{Evidence Quality and Adaptive Fusion}
+The evidence check and the scoring distribution describe different sources of uncertainty. On COGMED, $98.7\%$ of Qwen's cards pass the checks after at most one revision. Yet passing the checks only establishes that a card meets the specified constraints. For example, identifying a metaphor correctly can still leave its perceived strength unresolved (Appendix~\ref{sec:cases}).
+
+The learned weights vary across collections and scoring models. Averaged over held-out items and traits, Qwen receives $29.7\%$ on COGMED and $44.3\%$ on Wang. The weight on neighbors moves in the opposite direction, from $36.6\%$ to $24.0\%$. On Wang, Llama and Mistral receive just $21.5\%$ and $23.2\%$, respectively. These weights describe the mixture before residual correction.
+
+Despite the differences in weights, the single and dual gates give nearly identical MAE on phrases. On sentences, MAE falls from $0.4974$ with one gate to $0.4942$ with two, then to $0.4881$ with ordinal features. The first step also changes regularization. The paired intervals for both steps include zero. The evidence for using cards under a fixed fusion design is stronger than the evidence for either refinement alone.
+
+\input{tables/transfer}
 \begin{figure*}[t]
 \centering
-\includegraphics[width=.64\textwidth]{figures/agent_mae.pdf}
-\caption{Macro MAE with Qwen3-14B-AWQ after calibration. The first two rows compare the same three MAJ-EVAL judges before and after debate. CEMS uses verified descriptive evidence and quality-aware fusion.}
+\includegraphics[width=.98\textwidth]{figures/agent_mae.pdf}
+\caption{Held-out MAE for the same three MAJ-EVAL judges before and after discussion, alongside CEMS. Each panel uses the original rating scale. CEMS also uses rated examples, local predictions, and a supervised encoder.}
 \label{fig:agent-mae}
 \end{figure*}
 
-\paragraph{Ranking and scale agreement.}
-Relative to the calibrated BGE encoder, Qwen-based CEMS reduces MAE from $0.2638$ to $0.2296$ on COGMED ($13.0\%$) and from $0.6150$ to $0.4881$ on Wang ($20.6\%$). Unlike the earlier generic-card variant, CEMS now exceeds \emph{RULERS + Ridge--Quantile} in rank correlation on Wang ($0.7775$ vs.\ $0.7407$) while cutting MAE from $0.6335$ to $0.4881$. Across all ten traits, CEMS improves or matches the encoder and the no-evidence fusion baseline in Spearman's $\rho$ (Table~\ref{tab:intervals} and Appendix~\ref{app:ranks}).
+\subsection{Agent Collaboration and Debate}
+In our adaptation of MAJ-EVAL, debate raises MAE in five of six comparisons (Figure~\ref{fig:agent-mae}). Only Mistral on Wang improves, from $0.886$ to $0.882$. Its paired interval for the change spans zero ($[-0.018,0.010]$, Table~\ref{tab:debateci}).
 
-\subsection{Effectiveness of Adaptive Fusion}
-Table~\ref{tab:ablation} isolates each component on Qwen3-14B-AWQ ($0.5\,q^{\mathrm{dig}}{+}0.5\,q^{\mathrm{cnt}}$). Standalone blending shows a raw offset with evidence on COGMED ($0.284\to0.292$) from averaging uncalibrated discrete expectations with continuous scores; continuous scoring alone improves all four metrics ($0.272\to0.268$, $\rho:0.713\to0.720$), and fusion removes this offset ($0.239\to0.230$). Adding neighbors lowers COGMED MAE from $0.241$ to $0.236$ (Wang: $0.503$ vs.\ $0.504$), adaptive gating reaches $0.232$ ($\rho:0.783\to0.788$), and residual ridge yields the largest Wang gain ($0.507\to0.494$; COGMED: $0.229$). On Qwen COGMED, single-gate ($0.2292$), dual-gate ($0.2298$), and dual-gate+$\mathbf{o}_i$ ($0.2296$) are tied within $0.0006$ MAE because the $98.7\%$ pass rate ($100\%$ on four traits) leaves near-zero variance in $r^{\mathrm{ev}}$. Where quality varies more, dual gating+$\mathbf{o}_i$ lowers MAE clearly: Qwen Wang ($0.497\to0.488$, $\rho{=}0.777$, QWK${=}0.816$) and Llama-8B ($0.241\to0.239$; $0.538\to0.523$). Held-out dual gates assign $29.7\%/44.3\%$ weight to Qwen (Llama: $27.4\%/21.5\%$; Mistral: $25.8\%/23.2\%$). All rows in Table~\ref{tab:ablation} apply the same per-trait isotonic calibration; omitting this post-hoc step increases MAE on Wang ($0.488\to0.503$) and on smaller backbones (Llama $0.239\to0.242$/$0.523\to0.563$; Mistral $0.245\to0.247$/$0.541\to0.579$), while leaving already well-calibrated Qwen COGMED MAE unchanged ($0.230$).
+Discussion can also change the ordering of expressions. On COGMED, rank correlation falls for all three backbones. With Qwen, the largest drop across the seven traits occurs for meaningfulness, from $0.322$ to $0.181$. An average of independent judgments can retain distinctions that disappear when judges converge on a single scale point. For the market phrase, the judges initially average $3.33$, then agree on $3.00$. Their consensus is further from the readers' $3.20$ than their initial average.
 
-\subsection{Agent Collaboration, Evidence Quality, and Debate}
-Trait-specialized descriptive schemas with deterministic auditing lift Qwen card pass rates to $98.7\%$ on COGMED ($4{,}638/4{,}697$) and $99.0\%$ on Wang ($1{,}057/1{,}068$), with zero rubric copies (Table~\ref{tab:audit}). Under matched fusion without cards (\texttt{bld\_rub\_v1\_iso}), verified cards cut Qwen MAE by $-0.0101$ on COGMED ($[-0.0154,-0.0047]$) and $-0.0296$ on Wang ($[-0.0513,-0.0086]$); against the digit no-card baseline (\texttt{dig\_rub\_v1\_iso}), full CEMS drops MAE by $-0.0136$ ($[-0.0189,-0.0081]$) and $-0.0597$ ($[-0.0899,-0.0310]$) and raises macro $\rho$ by $+0.0230$ and $+0.0506$. Self-extracted cards also yield significant same-gate gains on Llama-3.1-8B (COGMED $-0.0050$ $[-0.0083,-0.0018]$; Wang $-0.0155$ $[-0.0260,-0.0047]$) and turn Mistral-7B on COGMED from a V1 regression ($+0.0033$) to a significant gain (digit $-0.0040$ $[-0.0073,-0.0006]$; full $-0.0053$ $[-0.0099,-0.0010]$). On Wang, Mistral self-extraction remains noisy ($-0.0150$ $[-0.0365,+0.0047]$).
+CEMS uses the first agent to supply evidence to the second. While this division of labor yields lower errors in the full system, the comparison with debate also changes supervision. We next hold the scoring model fixed and vary who supplies the evidence.
 
-In a cross-model ablation (Table~\ref{tab:specialist}, Appendix~\ref{app:transfer}), giving Llama-8B and Mistral-7B scorers Qwen3-14B's audited cards produces significant gains in all four settings ($-0.0128$ to $-0.0326$ same-gate; $-0.0178$ to $-0.0510$ full), confirming that Chinese extraction—not scoring—limits smaller backbones. By contrast, MAJ-EVAL debate worsens MAE in five of six comparisons and trails Qwen CEMS by $0.1415$ on COGMED ($[0.1281,0.1545]$) and $0.1392$ on Wang ($[0.1003,0.1779]$; Figure~\ref{fig:agent-mae}).
+\subsection{Cross-Model Collaboration}
+Table~\ref{tab:transfer} compares cards produced by the scoring model itself with cards from Qwen. We refit fusion and calibration for each pairing. With Qwen as the evidence agent, both smaller scorers improve on both datasets. The largest reduction occurs for Mistral on Wang, where MAE falls from $0.541$ to $0.505$. For Llama on Wang, the interval includes zero.
 
-\subsection{Scoring with Fewer Rated Examples}
-Varying available training groups for Qwen3-14B-AWQ with fixed test folds (Table~\ref{tab:budget}, Appendix~\ref{app:budgets}), full CEMS cuts Wang MAE below the two-branch model by $0.1266$ at $25\%$ ($0.673\to0.547$), $0.0841$ at $50\%$ ($0.590\to0.506$), and $0.0588$ at $100\%$ ($0.547\to0.488$); COGMED gains are $0.0322$, $0.0317$, and $0.0138$. Against unconstrained cross-trait ridge stacking ($\alpha{=}1$), CEMS wins significantly at every COGMED budget and at $25\%$ Wang ($-0.0383$, $[-0.0657,-0.0102]$), edges ahead at $50\%$ Wang ($0.506$ vs.\ $0.511$), and differs insignificantly at $100\%$ Wang ($0.488$ vs.\ $0.479$, $[-0.0060,+0.0251]$).
+On Wang, Mistral's $\rho$ rises from $0.717$ to $0.758$ and Llama's from $0.739$ to $0.761$. The same pattern holds on phrases. Both smaller models reach a correlation near $0.79$ when they interpret Qwen's evidence.
 
-\subsection{Stimulus Selection with Qwen}
-\input{tables/joint}
-\paragraph{Selecting extreme ratings.}
-Grouping held-out expression--trait pairs by training quartiles (Table~\ref{tab:range}) shows that CEMS outperforms every standalone predictor across all three bands on both datasets. In the upper quartile of Wang, CEMS achieves $0.410$ MAE compared with $0.501$ for AutoSCORE (V2), $0.579$ for RULERS, and $0.539$ for calibrated BGE. In the lower quartile of COGMED, CEMS lowers error to $0.289$ versus $0.356$ (AutoSCORE), $0.378$ (RULERS), and $0.339$ (BGE). Trait-level breakdowns confirm gains on all ten evaluated dimensions (Table~\ref{tab:traits} and Figure~\ref{fig:delta_mae}).
+As new ratings become available, researchers can update the examples shown to the scorer while reusing the evidence cards. We use this property to vary the amount of labeled data available to the scorer while holding the linguistic analysis fixed.
 
-\paragraph{Matching several traits.}
-Counting expressions whose predictions fall within half a point of the human mean on every trait, Qwen-based CEMS qualifies $386/671$ phrases ($57.5\%$) and $99/356$ sentences ($27.8\%$), adding $63$ phrases and $19$ sentences over the calibrated encoder and $20$ phrases over fusion without cards (Table~\ref{tab:joint}). Substantial turnover persists at the item level (Table~\ref{tab:overlap}): under matched continuous fusion on COGMED, $322$ phrases qualify with and without cards, $68$ only with cards, and $54$ only without them. Predictions can thus narrow candidate pools efficiently before confirming tightly matched experimental items with human readers.
+\subsection{Effect of the Annotation Budget}\label{sec:budget}
+We train on nested subsets of the available groups with the same test folds (Appendix~\ref{app:budgets}). With a quarter of the Wang training groups, Qwen-based CEMS reduces MAE from $0.673$ for the encoder and neighbors alone to $0.547$. At full budget the gap narrows to $0.059$. A similar pattern holds for phrases. The difference falls from $0.032$ to $0.014$ as more ratings become available. The intervals exclude zero at every budget for both collections.
+
+The gains in ranking follow the same pattern. On Wang, adding the scoring agent raises $\rho$ from $0.635$ to $0.762$ at the lowest budget and from $0.712$ to $0.777$ at full budget. In both cases the scorer sees five examples drawn from the same restricted pool used to form the local estimate.
+
+We also fit a linear model to the same three sources. CEMS outperforms this ridge stacking baseline at all three budgets on COGMED. On Wang, the advantage decreases as the training set grows. With all training groups, ridge stacking has lower error ($0.479$ vs.\ $0.488$), though the interval for the difference includes zero. Only at the smallest Wang budget does the interval for this comparison exclude zero.

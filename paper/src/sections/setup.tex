@@ -16,22 +16,23 @@ Wang & 356 & 120 & 1--7 & 3 \\
 \caption{Chinese norming collections. Each group is assigned to one outer fold.}
 \label{tab:datasets}
 \end{table}
-\input{tables/main}
 
 
-We evaluate on two Mandarin norming studies (Table~\ref{tab:datasets}). COGMED \citep{huang2024cogmed} covers smell and taste phrases rated for familiarity, meaningfulness, metaphoricity, valence, difficulty, imageability, and naturalness. We retain the original direction of difficulty. From \citet{wang2022normed}, we use the novel metaphors, similes, and literal sentences for which we could reconstruct mean ratings on the first three traits.
+
+We evaluate on two Mandarin collections with different rating scales and sampling units (Table~\ref{tab:datasets}). COGMED \citep{huang2024cogmed} contains smell and taste phrases rated for familiarity, meaningfulness, metaphoricity, valence, difficulty, imageability, and naturalness. We retain the original coding of difficulty. For the first three traits, we also use the novel metaphors, similes, and literal sentences with reconstructable means from \citet{wang2022normed}. We linearly map Wang ratings from $[1,7]$ to $[1,5]$ for training and invert the transformation for evaluation.
 
 \label{sec:protocol}
-We keep each Wang lexical family in a single outer fold. Within each of five outer training splits, four inner folds yield out-of-fold predictions for fitting fusion, residual correction, and calibration. We exclude inner validation items from encoder training and both retrieval pools.
+We use five outer folds and keep Wang sentences from the same lexical family together. Within each outer training split, four inner folds supply out-of-fold predictions for fitting the fusion, residual, and calibration models. Each inner validation item is excluded from the corresponding encoder training and retrieval pools.
+
+\input{tables/main}
+
+\subsection{Evaluation Models}
+We use Qwen3-14B-AWQ \citep{yang2025qwen3}, Llama-3.1-8B-Instruct \citep{dubey2024llama3}, and Mistral-7B-Instruct-v0.3 \citep{jiang2023mistral7b}. Each row of the main comparison uses one backbone for all LLM calls. The retrieval model and supervised encoder are separate copies of BGE-large-zh-v1.5 \citep{xiao2024cpack}. We report the calibrated encoder separately to measure the gain over a predictor with access to the full training set.
 
 \subsection{Baselines and Controls}
-We compare against the supervised encoder before and after isotonic calibration. Rubric-only scoring, AutoSCORE \citep{wang2026autoscore}, and RULERS \citep{hong2026rulers} use the same five rated examples as CEMS. Within each backbone, AutoSCORE scores the same verified evidence card directly. RULERS uses a checklist with either isotonic calibration or ridge regression and quantile mapping.
+Rubric-only scoring uses the expected score under a digit distribution. Our AutoSCORE adaptation \citep{wang2026autoscore} uses the same card as CEMS and returns a continuous rating. RULERS \citep{hong2026rulers} uses a trait checklist. We compare isotonic calibration of its score with ridge regression and quantile mapping of its structured outputs. All three methods see the same five examples as CEMS. Prompts differ in their description of difficulty and the precision of example ratings (Appendix~\ref{app:repro}).
 
-Our MAJ-EVAL adaptation \citep{chen2026maj} gives three judges no rated examples. We calibrate their mean judgments separately before and after up to three rounds of debate (Appendix~\ref{app:debate}).
+Our MAJ-EVAL adaptation \citep{chen2026maj} uses three personas with no rated examples. We compare their initial average with their average after up to three rounds of discussion, calibrating each separately. Both use the same judges (Appendix~\ref{app:debate}).
 
-\input{tables/ablation}
-\subsection{Evaluation Metrics}
-We report mean absolute error (MAE) on the original scale as our primary metric and Spearman's $\rho$ for ranking. We also measure root mean squared error (RMSE) and, on rounded ratings, quadratic weighted kappa (QWK). We pool held-out predictions and average metrics equally across traits. Paired 95\% intervals use 2,000 bootstrap samples of phrases or sentence families.
-
-\subsection{Implementation Details}
-We use Qwen3-14B-AWQ \citep{yang2025qwen3}, Llama-3.1-8B-Instruct \citep{dubey2024llama3}, and Mistral-7B-Instruct-v0.3 \citep{jiang2023mistral7b}, holding the backbone fixed across all agents and judges within each comparison. We use Qwen for ablations. BGE-large-zh-v1.5 \citep{xiao2024cpack} supplies frozen retrieval embeddings and a separately fine-tuned regressor (Appendix~\ref{app:repro}).
+\subsection{Metrics and Comparisons}
+We pool held-out predictions, compute each metric per trait, and average across traits. Our primary metric, mean absolute error (MAE), measures deviation from participants' mean ratings in the original units. Spearman's $\rho$ measures agreement on the ordering of expressions. We also report root mean squared error (RMSE), which gives greater weight to large errors, and quadratic weighted kappa (QWK), which measures agreement on the discrete rating scale. For QWK, we round both predictions and human means to the nearest scale point. We use 2,000 paired bootstrap samples of phrases or lexical families for 95\% intervals. We compare one common CEMS configuration across backbones and report the alternatives we examined in Appendix~\ref{app:ablation}.

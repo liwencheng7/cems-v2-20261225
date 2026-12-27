@@ -1,0 +1,22 @@
+\begin{table*}[t]
+\centering\small
+\begin{tabular*}{.94\textwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{COGMED}&\multicolumn{2}{c}{Wang}\\
+\cmidrule(lr){2-3}\cmidrule(l){4-5}
+Qwen3-14B-AWQ & RMSE $\downarrow$ & QWK $\uparrow$ & RMSE $\downarrow$ & QWK $\uparrow$\\
+\midrule\multicolumn{5}{@{}l}{\textit{Effect of the evidence card}}\\
+Scorer without cards & 0.375 & 0.455 & 0.770 & 0.778\\
+Scorer with cards & 0.386 & 0.445 & 0.717 & 0.787\\
+Single gate without cards & 0.316 & 0.616 & 0.734 & 0.788\\
+Single gate with cards & \textbf{0.305} & \textbf{0.634} & \textbf{0.682} & \textbf{0.807}\\
+\midrule\multicolumn{5}{@{}l}{\textit{Fusion with evidence cards}}\\
+Fixed weights, no local mean & 0.318 & 0.595 & 0.676 & 0.798\\
+Fixed weights, with local mean & 0.313 & 0.610 & 0.673 & 0.795\\
+Single gate, no residual correction & 0.309 & 0.619 & 0.695 & 0.791\\
+Single gate & \textbf{0.305} & 0.634 & 0.682 & 0.807\\
+Dual gate & 0.306 & 0.629 & 0.663 & 0.810\\
+\textbf{Full CEMS} (dual gate + ordinal features) & \textbf{0.305} & \textbf{0.636} & \textbf{0.653} & \textbf{0.816}\\
+\bottomrule\end{tabular*}
+\caption{Additional Qwen ablation metrics. RMSE uses each dataset's original scale. QWK is quadratic weighted kappa on rounded ratings. Bold marks the best displayed scores within each panel.}\label{tab:secondarymetrics}
+\end{table*}

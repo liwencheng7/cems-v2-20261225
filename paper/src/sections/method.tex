@@ -2,11 +2,12 @@
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/framework.pdf}
-  \caption{CEMS estimates how readers judge \han{市场嗅潮流} (\emph{shìchǎng xiù cháoliú}, “the market sniffs trends”). The evidence agent extracts an audited, trait-specific card without seeing ratings. The scoring agent reads the card alongside five rated examples to produce a blended estimate ($q{=}3.51$) and entropy ($H{=}0.77$). The dual-logit gate combines all three signals using reliability features, followed by ordinal-augmented residual adjustment and isotonic calibration. The bottom row shows the nested splits.}\label{fig:framework}\end{figure*}
+  \caption{CEMS predicts how readers rate \han{市场嗅潮流} (\emph{shìchǎng xiù cháoliú}, “the market sniffs trends”). The evidence agent sees no ratings. Five rated neighbors (three shown) serve as examples for the scoring agent and supply a local estimate. The two gates weight these predictions relative to the encoder. The example follows metaphoricity through the model.}\label{fig:framework}
+\end{figure*}
 
 \subsection{Problem Formulation}
 
-Given a Chinese expression, our objective is to predict how human readers evaluate it across multiple dimensions, including metaphoricity, familiarity, and meaningfulness. Each dimension captures a distinct property of the expression, and its corresponding score represents the average judgment of human participants.
+We predict how readers rate a Chinese expression along a set of dimensions that varies by collection. Both collections include metaphoricity, familiarity, and meaningfulness. COGMED also measures valence, difficulty, imageability, and naturalness. Each target is the mean rating across participants for one dimension.
 
 Formally, let \(\mathcal{D}_{\mathrm{tr}}=\{(x_i,\mathbf{y}_i)\}_{i=1}^{N}\) denote a collection of \(N\) rated expressions, where \(x_i\) is the input expression and \(\mathbf{y}_i=(y_{i1},\ldots,y_{iD})\) contains its mean human ratings across \(D\) dimensions. We further denote the corresponding rating criteria by \(\mathcal{R}=\{R_d\}_{d=1}^{D}\), where \(R_d\) specifies the definition and evaluation criteria for dimension \(d\).
 
@@ -16,76 +17,75 @@ Given an unseen expression \(x_i\), the task is to predict its ratings \(\hat{\m
 
 As illustrated in Figure~\ref{fig:framework}, CEMS integrates three complementary sources of information for multidimensional rating prediction. The first captures linguistic evidence through collaboration between two specialized LLM agents. The second draws on human judgments of semantically similar expressions. The third learns associations between textual representations and human ratings across the entire training collection.
 
-The motivation for combining these sources stems from their different strengths. Linguistic evidence helps identify features relevant to a particular judgment, whereas previously rated expressions provide empirical reference points for interpreting that evidence. A supervised encoder further captures regularities that extend beyond the immediate semantic neighborhood. Their relative contributions, however, may vary across expressions and evaluative dimensions.
-
-CEMS addresses this variation through an adaptive fusion mechanism that considers both the reliability of retrieved examples and the uncertainty of the scoring agent. The fused predictions are subsequently refined through cross-trait residual learning and calibrated to the human rating scale.
+These estimates can disagree even when the agents identify a relevant cue. In Figure~\ref{fig:framework}, the verb \han{嗅} (\emph{xiù}, “sniff”) attributes a sensory ability to a market. The scorer estimates metaphoricity at $3.51$ on a five-point scale, while the local mean and encoder predict $2.89$ and $2.88$. CEMS learns from previously rated expressions how to resolve such disagreements.
 
 \subsection{Evidence-Guided Multi-Agent Scoring}
+The agents perform separate tasks and exchange a structured record, which we call an \emph{evidence card}. In the main experiments, both roles use the same frozen language model with different instructions. We also vary the model that produces the card while keeping the scoring model fixed.
 
-Directly assigning numerical scores requires an LLM to identify relevant linguistic cues, interpret evaluation criteria, and determine an appropriate position on the rating scale within a single inference step. Errors in identifying relevant evidence can consequently propagate to the final judgment. Following the principle of structured component recognition \citep{wang2026autoscore}, we decompose this process into two complementary tasks performed by an Evidence Agent and a Scoring Agent.
+The evidence agent receives the expression $x_i$ and the criterion $R_d$ for dimension $d$. It has no access to examples with human ratings. What counts as evidence depends on the judgment. For metaphoricity, the agent identifies the reading, the words that support it, and the relation between the source and target domains. For familiarity, it identifies a usage pattern and any unusual component. The card in Figure~\ref{fig:framework} links the sense of smell to the ability to detect market trends.
 
-The two agents share the same frozen LLM backbone but operate under distinct instructions and information constraints. Their collaboration takes place through a structured intermediate representation that makes the linguistic basis of each judgment available to the scoring process.
+Following the use of verifiable quotations in scoring \citep{hong2026rulers}, we check whether quoted spans occur in the input. A valid quotation alone can still leave the scorer with little guidance. We flag explanations that repeat the input, copy the rubric, or omit a required mapping. A failed check prompts one attempt at revision. We retain the higher-scoring card, preferring the revision in a tie.
 
-\paragraph{Evidence Agent.} Given an expression \(x_i\) and the evaluation criteria \(R_d\), the Evidence Agent extracts trait-specialized linguistic evidence into a structured card \(C_{id}\) without access to human ratings. Rather than emitting a single generic quote-and-note pair or uncalibrated verdict labels (which can collapse downstream scores to extreme scale endpoints), we design compositional schemas tailored to each trait's cognitive basis: MIPVU-style metaphor analysis for metaphoricity (figurative level, domain conflict, optional trigger span, source--target mapping, and clue), and descriptive, non-score-hijacking facets for the remaining traits (e.g., usage pattern, semantic link, component affect, cognitive step, modifier/head concreteness, and register).
+The checks yield a reliability score $r^{\mathrm{ev}}_{id}$ between zero and one. It measures compliance with the evidence requirements. A separate ordinal feature $o_{id}$ encodes the primary category on the card. For instance, a literal use and a novel metaphor can both pass every check yet receive different ordinal values (Appendix~\ref{app:repro}).
 
-Following evidence-grounded evaluation \citep{hong2026rulers}, a deterministic verifier audits every card for valid verbatim spans (when non-empty), absence of echo/input repetition, absence of rubric copying, and mapping completeness on figurative claims. Failures trigger a single targeted self-repair call; the verifier outputs a reliability score \(r^{\mathrm{ev}}_{id}\in[0,1]\) and a normalized ordinal structural descriptor \(o_{id}\in[0,1]\) (Appendix~\ref{app:repro}).
+The scoring agent then reads the expression, criterion, card, and five rated training examples. Readers' mean ratings can fall between scale points. We elicit a distribution over the five digits and, in a separate call, ask for a continuous estimate. The former retains uncertainty across alternatives, while the latter lets the scorer place an item directly between examples.
 
-\paragraph{Scoring Agent.} The Scoring Agent interprets the audited card \(C_{id}\) alongside the expression, rubric, and five retrieved human-rated examples \(\mathcal{N}_i\) (Section~\ref{sec:sources}). We collect two complementary anchored estimates on the common \([1,5]\) working scale: (i) a discrete next-token probability distribution \(\mathbf{p}_{id}\) over score digits \(1\text{--}5\), yielding expected score \(q^{\mathrm{dig}}_{id}\) and predictive entropy \(H_{id}\); and (ii) a direct continuous estimate \(q^{\mathrm{cnt}}_{id}\in[1,5]\). Blending both estimates, \(q_{id}=\frac{1}{2}(q^{\mathrm{dig}}_{id}+q^{\mathrm{cnt}}_{id})\), combines distributional calibration with fine-grained continuity:
+Let $p_{idj}$ be the next-token probability of digit $j$ after normalization over the five digits. We compute the expectation and entropy as
 \begin{equation}
-q^{\mathrm{dig}}_{id}=\sum_{j=1}^{5}j\,p_{idj},
-\qquad
-H_{id}=-\sum_{j=1}^{5}p_{idj}\log p_{idj}.
+\begin{aligned}
+q^{\mathrm{dig}}_{id}&=\sum_{j=1}^{5} j\,p_{idj},\\
+H_{id}&=-\sum_{j=1}^{5} p_{idj}\log p_{idj}.
+\end{aligned}
 \end{equation}
+We average $q^{\mathrm{dig}}_{id}$ and the continuous estimate $q^{\mathrm{cnt}}_{id}$ with equal weights, avoiding an additional mixing parameter. In our example, $3.74$ and $3.28$ yield $q_{id}=3.51$. We compare both modes separately in Appendix~\ref{app:ablation}.
 
 \subsection{Complementary Prediction Sources}\label{sec:sources}
 
-\paragraph{Semantic Nearest-Neighbor Prediction.} Semantically related expressions may exhibit similar patterns of human judgment. To capture these local relationships, we employ a frozen text encoder \(E_f\) to retrieve semantically similar expressions from the training collection.
-
-For a target expression \(x_i\) and a training expression \(x_j\), their semantic similarity is \(s_{ij}=\cos(E_f(x_i),E_f(x_j))\). We select the five most similar expressions to construct the neighborhood \(\mathcal{N}_i\). The same neighborhood serves as the source of rated examples for the Scoring Agent. For each dimension, we compute a similarity-weighted estimate:
+We use a frozen encoder to retrieve the five eligible training expressions $\mathcal N_i$ with the highest cosine similarity $s_{ij}$ to $x_i$. These are the examples shown to the scorer. We also compute a local estimate from their ratings.
 \begin{equation}
-k_{id}= \frac{ \sum_{j\in\mathcal{N}_i}\tilde{s}_{ij}y_{jd} }{ \sum_{j\in\mathcal{N}_i}\tilde{s}_{ij} },
+k_{id}=\frac{\sum_{j\in\mathcal N_i}\tilde s_{ij} y_{jd}}
+{\sum_{j\in\mathcal N_i}\tilde s_{ij}},\quad
+\tilde s_{ij}=\max(s_{ij},0.01).
 \end{equation}
-where \(\tilde{s}_{ij}=\max(s_{ij},0.01)\) ensures positive retrieval weights.
+Retrieval returns the same neighbors for every dimension. Their average similarity $\bar s_i$ thus stays fixed, but the standard deviation $\sigma_{id}$ of their ratings can vary from one dimension to another.
 
-The reliability of this estimate depends on both the semantic proximity of the retrieved expressions and the consistency of their human ratings. We therefore retain the average similarity \(\bar{s}_i\) and the standard deviation of neighboring ratings \(\sigma_{id}\) as indicators of neighborhood reliability.
+To capture regularities beyond the local neighborhood, we fine-tune a separate encoder with a shared regression head on the entire training split. It predicts all $D$ ratings jointly under a smooth L1 loss. We denote its prediction for trait $d$ by $e_{id}$.
 
-\paragraph{Multi-Trait Encoder.} Local retrieval restricts prediction to a small set of semantically related expressions. To capture broader associations between linguistic representations and human judgments, we fine-tune a separate text encoder \(E_t\) with a shared multi-output regression head. We jointly optimize the predicted ratings \(\mathbf e_i\) across dimensions using the smooth L1 loss.
+\subsection{Adaptive Fusion with Two Gates}
+A narrow distribution over digits indicates confidence in a score. It tells us little about whether the evidence agent supplied a useful explanation. Similarly, close semantic neighbors can disagree on familiarity. We therefore allow the scorer and the local estimate to vary independently in their influence relative to the supervised encoder.
 
-\subsection{Uncertainty-Aware Adaptive Fusion}
-
-The three prediction sources capture complementary aspects of human judgment. Their reliability can vary substantially even within the same evaluation dimension. A neighborhood of closely related expressions with consistent human ratings may provide a useful estimate for a new expression. In contrast, a neighborhood containing diverse judgments may offer limited guidance despite high semantic similarity. The usefulness of these local ratings also depends on the confidence of the Scoring Agent.
-
-A fixed combination assigns the same relative importance to each prediction source across expressions, overlooking this variation. We therefore introduce an uncertainty-aware adaptive fusion mechanism that learns how strongly neighboring ratings should influence each prediction.
-
-\paragraph{Reliability Signals.} For each expression \(x_i\) and dimension \(d\), we form two standardized reliability vectors: \(\mathbf{z}^{\mathrm{ev}}_{id}=[H_{id},r^{\mathrm{ev}}_{id},\bar{s}_i]^\top\) for the Scoring Agent (capturing predictive uncertainty, deterministic evidence quality, and query proximity), and \(\mathbf{z}^{\mathrm{knn}}_{id}=[\bar{s}_i,\sigma_{id},H_{id}]^\top\) for the local neighbor estimate. All statistics are estimated strictly on the training split.
-
-\paragraph{Dual-Logit Adaptive Gating.} Let \(\mathbf{x}_{id}=[q_{id},k_{id},e_{id}]^\top\) denote the predictions from the Scoring Agent, semantic neighbors, and multi-trait encoder. Using the encoder as the reference logit, we modulate both the agent and local branches dynamically:
+To estimate how much weight to give the scoring agent, we use entropy, card reliability, and mean similarity. For the local estimate we use similarity, rating dispersion, and entropy. We standardize each feature using training statistics.
+\[
+\begin{aligned}
+\mathbf z^{q}_{id}&=\operatorname{Std}(H_{id},r^{\mathrm{ev}}_{id},\bar s_i),\\
+\mathbf z^{k}_{id}&=\operatorname{Std}(\bar s_i,\sigma_{id},H_{id}).
+\end{aligned}
+\]
+Each gate assigns a logit relative to the encoder, whose logit is fixed at zero.
 \begin{equation}
-g^{\mathrm{ev}}_{id}=a_{qd}+\mathbf{u}_{qd}^\top\mathbf{z}^{\mathrm{ev}}_{id},
-\quad
-g^{\mathrm{knn}}_{id}=a_{kd}+\mathbf{u}_{kd}^\top\mathbf{z}^{\mathrm{knn}}_{id},
+g^m_{id}=a_{md}+\mathbf u_{md}^{\top}\mathbf z^m_{id},
+\qquad m\in\{q,k\}.
 \end{equation}
+For $\mathbf x_{id}=(q_{id},k_{id},e_{id})^\top$, the fused prediction is
 \begin{equation}
-\mathbf{w}_{id}= \operatorname{softmax}(g^{\mathrm{ev}}_{id},g^{\mathrm{knn}}_{id},0),
-\qquad
-f_{id}=\mathbf{w}_{id}^{\top}\mathbf{x}_{id}+b_d,
+\begin{aligned}
+\mathbf w_{id}&=\operatorname{softmax}(g^q_{id},g^k_{id},0),\\
+f_{id}&=\mathbf w_{id}^{\top}\mathbf x_{id}+b_d .
+\end{aligned}
 \end{equation}
-where \(b_d\) is an unregularized intercept. This lets verified evidence quality directly adjust how much weight the Scoring Agent receives relative to semantic neighbors and the supervised encoder.
+With a gate only on the neighbors, the ratio of the scorer and encoder weights would be constant within each dimension. The second gate lets this ratio change with the evidence for each expression.
 
-\paragraph{Optimization Objective.} We estimate the fusion parameters using out-of-fold predictions generated within the training split. For each dimension, we minimize a regularized approximation to the mean absolute error:
+We learn the gate parameters for each dimension from out-of-fold predictions from the training split $\mathcal I$. We minimize a smooth approximation to mean absolute error.
 \begin{equation}\label{eq:objective}
-\mathcal{L}_{\mathrm{fusion}}^{(d)} = \frac{1}{|\mathcal I|} \sum_{i\in\mathcal I} \sqrt{(f_{id}-y_{id})^2+\epsilon^2} +\lambda\|\boldsymbol{\theta}_d\|_2^2,
+\mathcal L_d=\frac{1}{|\mathcal I|}\sum_{i\in\mathcal I}
+\sqrt{(f_{id}-y_{id})^2+\epsilon^2}
++\lambda\|\boldsymbol\theta_d\|_2^2,
 \end{equation}
-where \(\mathcal I\) denotes the training instances with out-of-fold predictions, \(\epsilon\) is a smoothing constant, and \(\boldsymbol{\theta}_d=(a_{qd},a_{kd},\mathbf u_{qd},\mathbf u_{kd})\) contains the regularized parameters. The intercept is optimized without regularization.
+where $\boldsymbol\theta_d$ contains both gates' offsets and coefficients. The intercept $b_d$ is unpenalized.
 
 \subsection{Cross-Trait Adjustment and Calibration}
-
-\paragraph{Cross-Trait Residual Learning.} Adaptive fusion estimates each dimension separately, while human judgments across dimensions can exhibit systematic relationships. Previous studies of Chinese figurative language have reported associations among familiarity, meaningfulness, difficulty, and other evaluative properties \citep{huang2024cogmed}. These relationships suggest that predictions on related dimensions may help explain residual errors in an individual judgment.
-
-For each dimension \(d\), we concatenate the predictions from all three sources across the remaining dimensions \(\mathbf{x}_{i,-d}\in\mathbb{R}^{3(D-1)}\) together with the vector of normalized structural evidence descriptors \(\mathbf{o}_i=(o_{i1},\ldots,o_{iD})^\top\) extracted from the audited cards. We standardize these features and train a ridge regression model \(G_d\) to predict the residual \(y_{id}-f_{id}\), applying the adjustment \(\Delta r_{id}=G_d(\mathbf{x}_{i,-d},\mathbf{o}_i)\) before calibration:
+Human judgments of familiarity, meaningfulness, and difficulty can be related \citep{huang2024cogmed}. We ask whether predictions for one trait help correct errors on another. For each $d$, a ridge regression $G_d$ predicts the residual $y_{id}-f_{id}$ from the three branch predictions on the other $D-1$ traits, $\mathbf x_{i,-d}$, and the ordinal descriptors $\mathbf o_i$ for all traits. No target ratings enter these features at inference.
 \begin{equation}
-r_{id}=\operatorname{clip}_{[1,5]} (f_{id}+\Delta r_{id}).
+r_{id}=\operatorname{clip}_{[1,5]}\bigl(f_{id}+G_d(\mathbf x_{i,-d},\mathbf o_i)\bigr).
 \end{equation}
- All cross-trait features are derived from model predictions, ensuring that human ratings of the target expression remain unavailable during inference.
-
-\paragraph{Isotonic Score Calibration.} Even after residual adjustment, systematic differences may remain between the predicted scores and the rating scale used by human participants. We fit a dimension-specific isotonic regression function \(\operatorname{Iso}_d\) to align the adjusted predictions with observed human ratings, yielding \(\hat y_{id}=\operatorname{Iso}_d(r_{id})\). The monotonicity constraint preserves the weak ordering of predictions within each fitted calibration map while allowing nonlinear corrections to their scale. 
+Finally, a per-trait isotonic map aligns adjusted predictions with the training ratings. This yields a metaphoricity estimate of $3.27$ for the market phrase, compared with the readers' mean of $3.20$.

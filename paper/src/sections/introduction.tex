@@ -10,14 +10,11 @@ Previously rated expressions offer a natural source of information for addressin
 
 These sources of information are complementary, yet their predictive value may vary across expressions and dimensions. Semantically similar expressions, for example, may receive comparable ratings of meaningfulness while differing substantially in familiarity or metaphoricity. A fixed combination of their predictions overlooks such variation.
 
-Motivated by this observation, we propose Calibrated Evidence-Guided Multidimensional Scoring (CEMS), a multi-agent framework for predicting multidimensional human ratings of Chinese figurative language. The Evidence Agent identifies dimension-specific linguistic cues, which the Scoring Agent interprets alongside previously rated expressions to estimate a distribution over rating values. An adaptive fusion mechanism integrates the resulting predictions with estimates from semantic neighbors and a supervised encoder.
+Motivated by this observation, we propose Calibrated Evidence-Guided Multidimensional Scoring (CEMS), a multi-agent framework for predicting multidimensional human ratings of Chinese figurative language. The Evidence Agent identifies dimension-specific linguistic cues, which the Scoring Agent interprets alongside previously rated expressions to estimate a distribution over rating values and a continuous score. The scorer can be confident even when the evidence is incomplete. CEMS therefore checks the evidence separately and uses these checks alongside the scorer's uncertainty and the agreement among neighboring ratings to combine the predictions with a supervised encoder.
 
-We evaluate CEMS on two Chinese figurative language datasets covering sensory phrases, novel metaphors, similes, and literal expressions. Across both datasets, CEMS achieves lower prediction errors than the individual supervised and LLM-based scoring methods evaluated in our main experiments.
-
-Our main contributions are threefold:
-
+We evaluate CEMS on Chinese sensory phrases, metaphors, similes, and literal sentences. Our work makes three contributions.
 \begin{itemize}[nosep,leftmargin=*]
-\item We propose CEMS, an evidence-guided multi-agent framework that decomposes multidimensional human rating prediction into linguistic evidence extraction and evidence-grounded scoring.
-\item We introduce an adaptive fusion mechanism that determines the contribution of neighboring ratings through semantic similarity, rating dispersion, and predictive uncertainty, complemented by cross-dimensional error correction.
-\item We conduct extensive experiments on two Chinese figurative language datasets, examining the effectiveness of individual framework components, alternative multi-agent evaluation strategies, and performance under different model and annotation budget settings.
+\item We introduce CEMS, a multi-agent framework that connects linguistic analysis to human judgments of figurative language. It separates the evidence for a reading from the question of how strongly readers perceive it.
+\item We develop an adaptive fusion method that gives rated examples two roles. They illustrate how readers use a scale and supply a local prediction whose weight can vary independently of the scorer’s across expressions and dimensions.
+\item We show that evidence can improve a combined prediction even when it hurts the scorer alone. On both Chinese datasets, two smaller scoring models also achieve lower error when a larger model supplies the evidence.
 \end{itemize}

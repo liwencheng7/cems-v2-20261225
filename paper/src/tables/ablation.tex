@@ -1,27 +1,26 @@
 \begin{table*}[t]
 \centering\scriptsize
-\renewcommand{\arraystretch}{0.86}
-\setlength{\tabcolsep}{2.7pt}
-\begin{tabular}{@{}lccccccccccc@{}}
+\renewcommand{\arraystretch}{1.03}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccccccccc@{}}
 \toprule
 & \multicolumn{3}{c}{Active components} & \multicolumn{4}{c}{COGMED ($n{=}671$, 1--5 scale)} & \multicolumn{4}{c}{Wang ($n{=}356$, 1--7 scale)} \\
 \cmidrule(lr){2-4}\cmidrule(lr){5-8}\cmidrule(l){9-12}
 Configuration & $k$-NN & Adapt. & Ridge & MAE $\downarrow$ & RMSE $\downarrow$ & $\rho \uparrow$ & QWK $\uparrow$ & MAE $\downarrow$ & RMSE $\downarrow$ & $\rho \uparrow$ & QWK $\uparrow$ \\
 \midrule
-Rubric only & -- & -- & -- & 0.284 & 0.375 & 0.688 & 0.455 & 0.546 & 0.770 & 0.744 & 0.778\\
-With evidence & -- & -- & -- & 0.292 & 0.386 & 0.669 & 0.445 & 0.511 & 0.717 & 0.773 & 0.787\\
-Fusion without cards & $\checkmark$ & $\checkmark$ & $\checkmark$ & 0.239 & 0.316 & 0.784 & 0.616 & 0.527 & 0.734 & 0.742 & 0.788\\
-CEMS (dual gate + ord.) & $\checkmark$ & $\checkmark$ & $\checkmark$ & \textbf{0.230} & \textbf{0.305} & \textbf{0.796} & \textbf{0.636} & \textbf{0.488} & \textbf{0.653} & \textbf{0.777} & \textbf{0.816}\\
+Scorer without cards & -- & -- & -- & 0.2840 & 0.375 & 0.6882 & 0.455 & 0.5461 & 0.770 & 0.7441 & 0.778\\
+Scorer with cards & -- & -- & -- & 0.2921 & 0.386 & 0.6690 & 0.445 & 0.5105 & 0.717 & \textbf{0.7730} & 0.787\\
+Single gate without cards & $\checkmark$ & $\checkmark$ & $\checkmark$ & 0.2393 & 0.316 & 0.7840 & 0.616 & 0.5270 & 0.734 & 0.7418 & 0.788\\
+Single gate with cards & $\checkmark$ & $\checkmark$ & $\checkmark$ & \textbf{0.2292} & \textbf{0.305} & \textbf{0.7966} & \textbf{0.634} & \textbf{0.4974} & \textbf{0.682} & 0.7632 & \textbf{0.807}\\
 \midrule
-Fixed, no neighbors & -- & -- & -- & 0.241 & 0.318 & 0.778 & 0.595 & 0.503 & 0.676 & 0.756 & 0.798\\
-Fixed, with neighbors & $\checkmark$ & -- & -- & 0.236 & 0.313 & 0.783 & 0.610 & 0.504 & 0.673 & 0.748 & 0.795\\
-Adaptive, no ridge & $\checkmark$ & $\checkmark$ & -- & 0.232 & 0.309 & 0.788 & 0.619 & 0.507 & 0.695 & 0.755 & 0.791\\
-Full CEMS (single gate) & $\checkmark$ & $\checkmark$ & $\checkmark$ & \textbf{0.229} & \textbf{0.305} & \textbf{0.797} & 0.634 & 0.497 & 0.682 & 0.763 & 0.807\\
-Full CEMS (dual gate) & $\checkmark$ & $\checkmark$ & $\checkmark$ & 0.230 & 0.306 & 0.795 & 0.629 & 0.494 & 0.663 & 0.768 & 0.810\\
-Full CEMS (dual gate + ord.) & $\checkmark$ & $\checkmark$ & $\checkmark$ & 0.230 & \textbf{0.305} & 0.796 & \textbf{0.636} & \textbf{0.488} & \textbf{0.653} & \textbf{0.777} & \textbf{0.816}\\
+Fixed, no neighbors & -- & -- & -- & 0.2414 & 0.318 & 0.7778 & 0.595 & 0.5034 & 0.676 & 0.7562 & 0.798\\
+Fixed, with neighbors & $\checkmark$ & -- & -- & 0.2356 & 0.313 & 0.7830 & 0.610 & 0.5035 & 0.673 & 0.7476 & 0.795\\
+Adaptive, no ridge & $\checkmark$ & $\checkmark$ & -- & 0.2323 & 0.309 & 0.7880 & 0.619 & 0.5068 & 0.695 & 0.7549 & 0.791\\
+Single gate & $\checkmark$ & $\checkmark$ & $\checkmark$ & \textbf{0.2292} & \textbf{0.305} & \textbf{0.7966} & 0.634 & 0.4974 & 0.682 & 0.7632 & 0.807\\
+Dual gate & $\checkmark$ & $\checkmark$ & $\checkmark$ & 0.2298 & 0.306 & 0.7946 & 0.629 & 0.4942 & 0.663 & 0.7684 & 0.810\\
+\textbf{CEMS} (dual gate + ord.) & $\checkmark$ & $\checkmark$ & $\checkmark$ & 0.2296 & \textbf{0.305} & 0.7959 & \textbf{0.636} & \textbf{0.4881} & \textbf{0.653} & \textbf{0.7775} & \textbf{0.816}\\
 \bottomrule
-\end{tabular}
-\caption{Ablations with Qwen3-14B-AWQ; unlike the single-mode Rubric only baseline in Table~\ref{tab:main}, all rows use blended dual-mode agent scores ($0.5\,q^{\mathrm{dig}}{+}0.5\,q^{\mathrm{cnt}}$) and per-trait isotonic calibration. The upper panel varies the evidence card and fusion branches; the lower panel isolates each fusion and residual component. Bold marks the best score in each panel; on COGMED, single-gate and full dual-gate+$\mathbf{o}_i$ differ by $0.0004$ MAE ($98.7\%$ pass rate).}
+\end{tabular*}
+\caption{Qwen3-14B-AWQ ablations. All rows average digit and continuous scores before calibration. The upper panel tests evidence cards. The lower panel keeps cards fixed and varies fusion. Checkmarks indicate a separate neighbor prediction, adaptive weights, and ridge residual correction. Bold marks the best scores per panel.}
 \label{tab:ablation}
-\vspace{-10pt}
 \end{table*}

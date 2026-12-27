@@ -9,7 +9,7 @@
 \AtBeginDocument{\frenchspacing\lefthyphenmin=2\righthyphenmin=3}
 \newcommand{\CEMS}{CEMS}
 
-\title{CEMS: Evidence-Guided Multi-Agent Scoring with\\Adaptive Fusion for Chinese Figurative Language}
+\title{CEMS: An Evidence-Guided Multi-Agent Framework for\\Multidimensional Scoring of Chinese Figurative Language}
 
 \author{Anonymous ACL submission}
 
@@ -18,7 +18,7 @@
 \maketitle
 
 \begin{abstract}
-Human judgments of figurative language encompass multiple dimensions, including metaphoricity, familiarity, and meaningfulness. While large language models (LLMs) have shown promise in predicting these judgments, their accuracy varies considerably across dimensions. Different dimensions rely on distinct linguistic cues, and premature score-like labels generated without anchor calibration can distort predictions. To address these challenges, we propose Calibrated Evidence-Guided Multidimensional Scoring (CEMS), a multi-agent framework that pairs trait-specialized linguistic evidence extraction with anchored dual-mode scoring and quality-aware adaptive fusion. An Evidence Agent produces verified, compositional descriptors without seeing ratings, while a Scoring Agent integrates these descriptors with five retrieved human-rated examples to emit both a rating distribution and a continuous estimate. An evidence-quality-aware dual-logit gate then combines the agent prediction with semantic neighbors and a supervised encoder using predictive uncertainty, verified evidence reliability, semantic similarity, and neighbor dispersion, followed by cross-trait residual learning and isotonic calibration. Experiments on two Chinese figurative language datasets across three LLM backbones show that CEMS reduces mean absolute error by 13\% and 21\% relative to a calibrated encoder with Qwen3-14B-AWQ, yields the best MAE and Spearman's $\rho$ in every backbone block, and substantially increases verified evidence-card reliability and net agent gains across both datasets.
+Human judgments of figurative language encompass multiple dimensions, including metaphoricity, familiarity, and meaningfulness. While large language models (LLMs) have shown promise in predicting these judgments, their accuracy varies considerably across dimensions. Different dimensions may rely on distinct sources of information, whose predictive value can also vary across expressions. Effectively integrating these complementary sources of information therefore remains a challenge. To address this challenge, we propose Calibrated Evidence-Guided Multidimensional Scoring (CEMS), a multi-agent framework that combines linguistic evidence with human rating information through adaptive fusion. One agent identifies linguistic cues for each dimension. A second agent uses previously rated expressions to interpret those cues on a numerical scale. CEMS learns how much to trust the scorer and the ratings of similar expressions relative to a supervised encoder. Across three language models, CEMS achieves lower mean absolute error and higher rank correlation than six scoring baselines on both Chinese datasets. With Qwen3-14B, it reduces error relative to the calibrated encoder by 13\% on phrases and 21\% on sentences. Using Qwen to extract evidence for two smaller scoring models also reduces error on both datasets.
 \end{abstract}
 
 \input{sections/introduction}
@@ -38,6 +38,7 @@ Human judgments of figurative language encompass multiple dimensions, including 
 \setlength{\@dblfpbot}{0pt plus 1fil}
 \makeatother
 \setcounter{dbltopnumber}{5}
+\renewcommand{\dbltopfraction}{.86}
 \input{sections/analysis}
 \input{sections/appendix}
 

@@ -1,13 +1,28 @@
-\section{Further Analysis with Qwen3-14B}
-\label{sec:analysis}
+\section{Ablations with Qwen3-14B}
+\label{app:ablation}
+\input{tables/secondarymetrics}
+\input{tables/stages}
+\input{tables/traitcards}
 
-\subsection{Agreement among Judges}
-For the market phrase in Figure~\ref{fig:framework}, the MAJ-EVAL judges' initial mean of $3.33$ lay closer to the human mean ($3.20$) than their unanimous post-debate rating ($3.00$). Unanimity removes intermediate values preserved by averaging. By contrast, CEMS integrates audited linguistic cues, five rated anchors, local neighbors, and a trained encoder to predict $3.27$ on metaphoricity (error $0.07$).
+The digit distribution and the continuous estimate often place the same expression at different points on the scale. Using only the digit expectation as the scoring prediction in full CEMS gives MAE of $0.2351$ on COGMED and $0.4935$ on Wang. Using only the continuous value gives $0.2277$ and $0.4927$, respectively. The gates still receive digit entropy in this comparison. Averaging the two scores yields the lowest error on Wang ($0.4881$), while the continuous score alone has a small advantage over the average ($0.2296$) on COGMED.
 
-\subsection{Trait-Level Effects of Evidence}
-Separating descriptive linguistic facets from premature verdict labels eliminates the cross-trait interference observed with generic or coarse-label extraction. After full fusion with Qwen3-14B-AWQ, CEMS lowers error on all seven COGMED traits and all three Wang traits relative to the no-evidence digit fusion baseline (\texttt{dig\_rub\_v1\_iso}; Table~\ref{tab:traits}). The largest reductions occur on metaphoricity ($-0.030$ on COGMED, $-0.035$ on Wang), familiarity ($-0.021$ on COGMED, $-0.101$ on Wang), and meaningfulness ($-0.044$ on Wang). Across traits, macro Spearman's $\rho$ improves by $+0.0230$ on COGMED (95\% CI $[+0.0114,+0.0352]$) and $+0.0506$ on Wang ($[+0.0285,+0.0732]$).
+On COGMED, the single gate and full CEMS have the same RMSE at three decimals, while full CEMS has a slightly higher QWK (Table~\ref{tab:secondarymetrics}). Table~\ref{tab:stages} separates the change associated with adding evidence from the subsequent changes to the prediction rule. On Wang, for example, adding cards accounts for a reduction of $0.0296$ under a single gate. The total reduction from that same no-card system to full CEMS is $0.0389$.
 
-\paragraph{Evidence reliability and self-repair.}
-Deterministic auditing separates valid surface cues from low-information outputs (Table~\ref{tab:audit}). With Qwen3-14B-AWQ, zero cards copy the rubric on either dataset; all $54$ COGMED echoes occur on figurativeness ($48$) or valence ($6$), yielding overall pass rates of $98.7\%$ (COGMED) and $99.0\%$ (Wang) after targeted one-shot repair ($79$ and $11$ cards repaired). Llama-3.1-8B achieves $96.6\%$ and $93.4\%$ pass rates (up from $29.7\%$ and $6.9\%$ verbatim quote coverage under the earlier pipeline) after $806$ and $126$ repairs. Mistral-7B-v0.3 reaches $97.1\%$ on Wang and $88.7\%$ on COGMED, with remaining failures concentrated on COGMED valence and naturalness rubric copying.
+Table~\ref{tab:traitcards} shows that metaphoricity is the only COGMED trait for which the standalone scorer benefits from a card. Once we include the encoder and the neighbors, familiarity benefits most on this collection. On Wang, cards lower the standalone error on all three traits, with the largest reduction for metaphoricity.
 
-Appendix~\ref{sec:cases} illustrates how verified evidence and encoder signals interact on closely matched literal and figurative sentences.
+\section{Implementation Details}
+\label{app:repro}
+We use constrained JSON decoding at temperature zero with a maximum of 384 tokens and disable thinking for Qwen. We cache one card per expression and trait. Across the two collections this produces 5,765 cards per evidence model. Neither the assignment of folds nor the set of available ratings affects the extraction prompt.
+
+Each card pairs a categorical descriptor with a short explanation. The descriptor records the type of figurative use, phrase pattern, semantic link, affect of the modifier, cognitive step, concreteness of the head, or register, depending on the trait. We specify a numerical coding for each descriptor in advance. For metaphoricity, literal use, weak figurative use, conventional metaphor, simile, and novel metaphor receive $0$, $0.30$, $0.65$, $0.90$, and $0.95$. This ordering is a modeling assumption. Individual readers may rank similes and metaphors differently.
+
+To check the resulting cards, we start with a score of one and deduct $0.40$ for each of three failures, namely an invalid quoted span, an explanation contained in the expression, and a ten-character match with the rubric. An explanation shorter than four normalized characters costs $0.25$, and a missing mapping for a figurative use costs $0.15$. We floor the score at zero, request one revision on failure, and clear any remaining invalid spans.
+
+\input{tables/audit}
+Table~\ref{tab:audit} shows that $4{,}638$ of $4{,}697$ Qwen cards on COGMED and $1{,}057$ of $1{,}068$ on Wang pass all checks. On COGMED, Mistral copies the rubric in 445 cards, including 264 for valence and 151 for naturalness. These errors help identify which instructions a model struggles to follow. They do not establish why another evidence provider improves scoring.
+
+For retrieval, we normalize the embeddings from a frozen BGE model. For the supervised encoder, we use a linear prediction head, smooth L1 loss with $\beta=0.3$, and AdamW with batches of 16. Learning rates are $2\times10^{-5}$ for the encoder and $0.002$ for the head. We choose among 2, 5, and 10 epochs by inner-fold MAE and train again on the outer training split.
+
+To learn the fusion weights, we use L-BFGS-B to minimize Eq.~\eqref{eq:objective} with $\epsilon=0.03$. The intercept lies in $[-0.5,0.5]$ and all logit parameters in $[-4,4]$. We use $\lambda=0.015$ for two gates and $0.005$ for one. We standardize residual features and set the ridge penalty to $100$.
+
+Each expression occurs once as an outer test item and four times in inner validation folds. The four combinations of card presence and scoring mode yield 115,300 estimates per backbone. For COGMED difficulty, the rubric-only reference and RULERS infer the direction of the scale from the examples. CEMS and AutoSCORE specify that higher values indicate easier comprehension. All methods retain the published scores. The rubric-only reference and RULERS retain the original precision of the rescaled anchor ratings. CEMS and AutoSCORE round them to two decimals. We fit a separate isotonic map per trait for each scoring method except the ridge--quantile variant of RULERS. This variant uses the score, confidence, three checklist responses, and quotation information with degree-two polynomial ridge regression ($\alpha=2.5$) and quantile mapping \citep{hong2026rulers}.

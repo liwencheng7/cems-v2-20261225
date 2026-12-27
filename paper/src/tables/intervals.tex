@@ -1,0 +1,20 @@
+\begin{table*}[t]\centering\small\setlength{\tabcolsep}{4pt}\begin{tabular}{@{}llrrr@{}}\toprule
+Collection & Baseline & $\Delta$MAE & 95\% CI & $\Delta$RMSE\\\midrule
+COGMED & BGE raw & $-0.0380$ & $[-0.0456, -0.0303]$ & $-0.0463$\\
+COGMED & BGE + Iso & $-0.0343$ & $[-0.0413, -0.0270]$ & $-0.0413$\\
+COGMED & AutoSCORE & $-0.0380$ & $[-0.0452, -0.0308]$ & $-0.0543$\\
+COGMED & RULERS & $-0.0501$ & $[-0.0599, -0.0402]$ & $-0.0694$\\
+COGMED & RULERS + RQ & $-0.0819$ & $[-0.0959, -0.0685]$ & $-0.1188$\\
+COGMED & No card, digits & $-0.0136$ & $[-0.0189, -0.0081]$ & $-0.0165$\\
+COGMED & No card, mean & $-0.0097$ & $[-0.0152, -0.0044]$ & $-0.0111$\\
+COGMED & Generic cards & $-0.0074$ & $[-0.0128, -0.0021]$ & $-0.0087$\\
+Wang & BGE raw & $-0.1726$ & $[-0.2141, -0.1326]$ & $-0.2250$\\
+Wang & BGE + Iso & $-0.1269$ & $[-0.1653, -0.0900]$ & $-0.2066$\\
+Wang & AutoSCORE & $-0.0304$ & $[-0.0515, -0.0092]$ & $-0.0678$\\
+Wang & RULERS & $-0.0872$ & $[-0.1230, -0.0527]$ & $-0.1610$\\
+Wang & RULERS + RQ & $-0.1453$ & $[-0.1842, -0.1070]$ & $-0.1851$\\
+Wang & No card, digits & $-0.0597$ & $[-0.0899, -0.0310]$ & $-0.1057$\\
+Wang & No card, mean & $-0.0389$ & $[-0.0626, -0.0160]$ & $-0.0813$\\
+Wang & Generic cards & $-0.0347$ & $[-0.0560, -0.0145]$ & $-0.0584$\\
+\bottomrule\end{tabular}\caption{Qwen CEMS minus each comparator. Intervals apply to MAE. The two no-card variants use a single gate and either the digit expectation or the mean of both scoring modes. Generic cards provide a quotation and a note to a single-gate digit scorer.}
+\label{tab:intervals}\end{table*}

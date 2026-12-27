@@ -1,0 +1,17 @@
+\begin{table}[!ht]
+\centering\small\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{.98\columnwidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Scorer & $\Delta$MAE & 95\% CI\\
+\midrule\multicolumn{3}{@{}l}{\textit{COGMED}}\\
+Qwen & $+0.0140$ & $[+0.0098,+0.0180]$\\
+Llama & $+0.0181$ & $[+0.0133,+0.0231]$\\
+Mistral & $+0.0047$ & $[+0.0023,+0.0070]$\\
+\midrule\multicolumn{3}{@{}l}{\textit{Wang}}\\
+Qwen & $+0.0352$ & $[+0.0185,+0.0520]$\\
+Llama & $+0.0217$ & $[-0.0043,+0.0460]$\\
+Mistral & $-0.0045$ & $[-0.0180,+0.0098]$\\
+\bottomrule
+\end{tabular*}
+\caption{Post-debate MAE minus independent MAE in our adaptation of MAJ-EVAL. Positive differences favor independent judgments.}\label{tab:debateci}
+\end{table}

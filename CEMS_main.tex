@@ -1,36 +1,37 @@
 \begin{table*}[t]
 \centering\small
-\renewcommand{\arraystretch}{0.92}
-\setlength{\tabcolsep}{8pt}
-\begin{tabular}{@{}llrrrr@{}}\toprule
-Backbone & Method & \multicolumn{2}{c}{COGMED} & \multicolumn{2}{c}{Wang}\\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}
- & & MAE $\downarrow$ & $\rho\uparrow$ & MAE $\downarrow$ & $\rho\uparrow$\\
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llrrrrrrrr@{}}
+\toprule
+Backbone & Method & \multicolumn{4}{c}{COGMED (1--5)} & \multicolumn{4}{c}{Wang (1--7)}\\
+\cmidrule(lr){3-6}\cmidrule(l){7-10}
+& & MAE $\downarrow$ & RMSE $\downarrow$ & $\rho\uparrow$ & QWK $\uparrow$ & MAE $\downarrow$ & RMSE $\downarrow$ & $\rho\uparrow$ & QWK $\uparrow$\\
 \midrule
-Qwen3-14B-AWQ & Rubric only & 0.3710 & 0.4838 & 0.7557 & 0.5940\\
- & AutoSCORE & 0.2676 & 0.7201 & 0.5185 & 0.7667\\
- & RULERS & 0.2796 & 0.7130 & 0.5754 & 0.7143\\
- & RULERS + Ridge--Quantile & 0.3114 & 0.6950 & 0.6335 & 0.7407\\
- & MAJ-EVAL (independent) & 0.3571 & 0.4883 & 0.5921 & 0.6761\\
- & MAJ-EVAL (debate) & 0.3711 & 0.4208 & 0.6273 & 0.6169\\
- & \textbf{CEMS} & \textbf{0.2296} & \textbf{0.7959} & \textbf{0.4881} & \textbf{0.7775}\\
+Qwen3-14B-AWQ & Rubric only (digits) & 0.3710 & 0.4723 & 0.4838 & 0.2871 & 0.7557 & 1.0177 & 0.5940 & 0.6291\\
+ & AutoSCORE & 0.2676 & 0.3591 & 0.7201 & 0.5043 & 0.5185 & 0.7209 & 0.7667 & 0.7780\\
+ & RULERS & 0.2796 & 0.3742 & 0.7130 & 0.4641 & 0.5754 & 0.8140 & 0.7143 & 0.7698\\
+ & RULERS + RQ & 0.3114 & 0.4236 & 0.6950 & 0.5801 & 0.6335 & 0.8382 & 0.7407 & 0.7802\\
+ & MAJ-EVAL (indep.) & 0.3571 & 0.4571 & 0.4883 & 0.2394 & 0.5921 & 0.7929 & 0.6761 & 0.7635\\
+ & MAJ-EVAL (debate) & 0.3711 & 0.4730 & 0.4208 & 0.2312 & 0.6273 & 0.8496 & 0.6169 & 0.6916\\
+ & \textbf{CEMS} & \textbf{0.2296} & \textbf{0.3048} & \textbf{0.7959} & \textbf{0.6363} & \textbf{0.4881} & \textbf{0.6530} & \textbf{0.7775} & \textbf{0.8163}\\
 \midrule
-Llama-3.1-8B & Rubric only & 0.3738 & 0.4284 & 0.8197 & 0.5318\\
- & AutoSCORE & 0.3305 & 0.5903 & 0.7529 & 0.6272\\
- & RULERS & 0.4071 & 0.3902 & 0.9674 & 0.4398\\
- & RULERS + Ridge--Quantile & 0.4797 & 0.4591 & 0.7500 & 0.6500\\
- & MAJ-EVAL (independent) & 0.4355 & 0.2553 & 0.9447 & 0.4069\\
- & MAJ-EVAL (debate) & 0.4536 & 0.1823 & 0.9664 & 0.4112\\
- & \textbf{CEMS} & \textbf{0.2392} & \textbf{0.7743} & \textbf{0.5233} & \textbf{0.7387}\\
+Llama-3.1-8B & Rubric only (digits) & 0.3738 & 0.4702 & 0.4284 & 0.2923 & 0.8197 & 1.0988 & 0.5318 & 0.5544\\
+ & AutoSCORE & 0.3305 & 0.4311 & 0.5903 & 0.3634 & 0.7529 & 1.0241 & 0.6272 & 0.6337\\
+ & RULERS & 0.4071 & 0.5175 & 0.3902 & 0.1854 & 0.9674 & 1.2248 & 0.4398 & 0.4287\\
+ & RULERS + RQ & 0.4797 & 0.6272 & 0.4591 & 0.3939 & 0.7500 & 1.0334 & 0.6500 & 0.6978\\
+ & MAJ-EVAL (indep.) & 0.4355 & 0.5436 & 0.2553 & 0.1292 & 0.9447 & 1.2438 & 0.4069 & 0.4339\\
+ & MAJ-EVAL (debate) & 0.4536 & 0.5624 & 0.1823 & 0.0888 & 0.9664 & 1.2636 & 0.4112 & 0.3884\\
+ & \textbf{CEMS} & \textbf{0.2392} & \textbf{0.3183} & \textbf{0.7743} & \textbf{0.6087} & \textbf{0.5233} & \textbf{0.7224} & \textbf{0.7387} & \textbf{0.7838}\\
 \midrule
-Mistral-7B-v0.3 & Rubric only & 0.4485 & 0.2274 & 1.1073 & 0.3406\\
- & AutoSCORE & 0.3133 & 0.6045 & 0.7371 & 0.6186\\
- & RULERS & 0.4320 & 0.3278 & 1.1301 & 0.3631\\
- & RULERS + Ridge--Quantile & 0.5277 & 0.3440 & 1.0181 & 0.5028\\
- & MAJ-EVAL (independent) & 0.4185 & 0.2645 & 0.8863 & 0.4210\\
- & MAJ-EVAL (debate) & 0.4233 & 0.2421 & 0.8818 & 0.4234\\
- & \textbf{CEMS} & \textbf{0.2446} & \textbf{0.7603} & \textbf{0.5408} & \textbf{0.7170}\\
-\bottomrule\end{tabular}
-\caption{Held-out MAE and Spearman's $\rho$, averaged over traits on COGMED (1--5) and Wang (1--7). Each block uses one backbone for all agent roles: AutoSCORE and CEMS share the same V2 audited evidence cards, while Rubric only, RULERS, and MAJ-EVAL follow the single-mode baseline protocol. All methods use per-trait isotonic calibration except RULERS + Ridge--Quantile. Bold marks the best score in each block.}
+Mistral-7B-v0.3 & Rubric only (digits) & 0.4485 & 0.5562 & 0.2274 & 0.0868 & 1.1073 & 1.3663 & 0.3406 & 0.3025\\
+ & AutoSCORE & 0.3133 & 0.4178 & 0.6045 & 0.4336 & 0.7371 & 1.0247 & 0.6186 & 0.6204\\
+ & RULERS & 0.4320 & 0.5474 & 0.3278 & 0.0975 & 1.1301 & 1.3701 & 0.3631 & 0.2973\\
+ & RULERS + RQ & 0.5277 & 0.6810 & 0.3440 & 0.2575 & 1.0181 & 1.4197 & 0.5028 & 0.5430\\
+ & MAJ-EVAL (indep.) & 0.4185 & 0.5255 & 0.2645 & 0.1302 & 0.8863 & 1.1894 & 0.4210 & 0.5054\\
+ & MAJ-EVAL (debate) & 0.4233 & 0.5315 & 0.2421 & 0.1384 & 0.8818 & 1.1840 & 0.4234 & 0.5003\\
+ & \textbf{CEMS} & \textbf{0.2446} & \textbf{0.3243} & \textbf{0.7603} & \textbf{0.5901} & \textbf{0.5408} & \textbf{0.7488} & \textbf{0.7170} & \textbf{0.7680}\\
+\bottomrule
+\end{tabular*}
+\caption{Held-out MAE, RMSE, Spearman's $\rho$, and quadratic weighted kappa (QWK), averaged across traits. Bold marks the best result per backbone and dataset. RQ denotes ridge regression with quantile mapping. The MAJ-EVAL rows compare independent judgments with judgments after debate. All baselines are task adaptations.}
 \label{tab:main}
 \end{table*}
