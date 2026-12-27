@@ -1,0 +1,23 @@
+\section{Introduction}
+
+An expression may be highly metaphorical yet familiar to readers, while another may convey a relatively straightforward meaning despite its novelty. Existing studies have collected human ratings across dimensions such as metaphoricity, familiarity, meaningfulness, and imageability \citep{wang2022normed,huang2024cogmed}. However, collecting multidimensional ratings requires substantial human effort.
+
+Recent advances in large language models (LLMs) have opened up new possibilities for predicting human judgments of linguistic expressions \citep{peng2025multilingualnorms,mangiaterra2025gptnorms}. Nevertheless, their agreement with human judgments varies considerably across evaluative dimensions. For instance, \citet{pissani2026llmnorms} found that LLMs exhibited closer agreement with human ratings of familiarity and metaphoricity than of metaphor aptness.
+
+Evidence-guided scoring frameworks identify criterion-relevant information before assigning numerical scores \citep{wang2026autoscore,hong2026rulers}. Multi-agent evaluation frameworks further incorporate complementary perspectives through specialized roles and collaborative reasoning \citep{chen2026maj}. Even when a model correctly identifies the linguistic cues underlying a figurative interpretation, determining how strongly readers perceive that interpretation requires an understanding of how human judgments are distributed along the corresponding rating scale.
+
+Previously rated expressions offer a natural source of information for addressing this challenge. Their ratings can provide empirical reference points for assessing new expressions. Supervised models can further capture relationships between linguistic features and human judgments across an entire collection.
+
+These sources of information are complementary, yet their predictive value may vary across expressions and dimensions. Semantically similar expressions, for example, may receive comparable ratings of meaningfulness while differing substantially in familiarity or metaphoricity. A fixed combination of their predictions overlooks such variation.
+
+Motivated by this observation, we propose Calibrated Evidence-Guided Multidimensional Scoring (CEMS), a multi-agent framework for predicting multidimensional human ratings of Chinese figurative language. The Evidence Agent identifies dimension-specific linguistic cues, which the Scoring Agent interprets alongside previously rated expressions to estimate a distribution over rating values. An adaptive fusion mechanism integrates the resulting predictions with estimates from semantic neighbors and a supervised encoder.
+
+We evaluate CEMS on two Chinese figurative language datasets covering sensory phrases, novel metaphors, similes, and literal expressions. Across both datasets, CEMS achieves lower prediction errors than the individual supervised and LLM-based scoring methods evaluated in our main experiments.
+
+Our main contributions are threefold:
+
+\begin{itemize}[nosep,leftmargin=*]
+\item We propose CEMS, an evidence-guided multi-agent framework that decomposes multidimensional human rating prediction into linguistic evidence extraction and evidence-grounded scoring.
+\item We introduce an adaptive fusion mechanism that determines the contribution of neighboring ratings through semantic similarity, rating dispersion, and predictive uncertainty, complemented by cross-dimensional error correction.
+\item We conduct extensive experiments on two Chinese figurative language datasets, examining the effectiveness of individual framework components, alternative multi-agent evaluation strategies, and performance under different model and annotation budget settings.
+\end{itemize}

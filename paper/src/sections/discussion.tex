@@ -1,0 +1,14 @@
+\section{Conclusion}
+\label{sec:conclusion}
+We presented CEMS, pairing trait-specialized descriptive evidence extraction with anchored dual-mode scoring and quality-aware adaptive fusion. Across Qwen3-14B-AWQ, Llama-3.1-8B-Instruct, and Mistral-7B-v0.3, CEMS achieves the best MAE and Spearman's $\rho$ in every comparison, lowering MAE by $13.0\%$ and $20.6\%$ below a calibrated encoder with Qwen3-14B-AWQ across all ten traits. Audited descriptive cards raise extraction reliability above $93\%$ on Qwen and Llama and deliver consistent, significant agent gains, while cross-model ablations show that specialist Chinese evidence extraction unlocks even stronger gains on smaller backbones.
+
+\clearpage
+\section*{Limitations}
+The two collections cover Mandarin sensory phrases and families of related sentences, which differ in rating scale, trait inventory, and sampling unit; differences in error reductions cannot be attributed to expression length alone. Norms reflect participant means from the source studies rather than individual rater distributions.
+
+Although our descriptive schemas and deterministic verifier catch missing spans, input echoes, and rubric copying, they cannot verify subtle semantic accuracy. Under same-backbone self-extraction, Mistral-7B-v0.3 still copies rubric wording on a subset of COGMED valence ($60.7\%$ pass rate) and naturalness ($77.5\%$) cards, and its self-extracted Wang gain has a 95\% interval crossing zero. The cross-model ablation confirms that extraction quality limits smaller backbones, though combining two different backbones is reported only as a diagnostic ablation rather than in the main same-backbone table.
+
+Our MAJ-EVAL adaptation uses three simplified personas per dataset and omits the original anti-repetition instruction, which may affect debate convergence. Piecewise-constant isotonic calibration can also introduce rank ties on already well-calibrated native 1--5 predictions (trading a small drop in COGMED $\rho$ and QWK for consistent MAE gains across scales and backbones), making smooth monotonic calibration a natural extension. Finally, backbones differ in scale, training data, and quantization precision, and most configurations were run once; a full greedy-decoding rerun of Qwen3-14B-AWQ on COGMED reproduced the identical $98.7\%$ audit pass rate and all Table~\ref{tab:ablation} MAE rows within $0.0004$ ($0.2296$ vs.\ $0.2299$ for full CEMS). Bootstrap intervals reflect sampling variation over expressions or lexical families conditional on those runs.
+
+\section*{Ethical Considerations}
+We use published expressions and aggregate ratings from two norming studies. We collected no new human judgments and used no personal identifiers. Predictions reflect the populations represented in the source studies. Researchers selecting materials for another population should verify the relevant ratings with readers from that population.

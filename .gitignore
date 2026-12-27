@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# SQLite temp & large uncompressed caches
+*.sqlite
+*.sqlite-journal
+*.sqlite-shm
+*.sqlite-wal
+output_v2/
+
+# Logs & PIDs
+*.log
+*.pid
+
+# LaTeX build artifacts
+paper/src/*.aux
+paper/src/*.log
+paper/src/*.out
+paper/src/*.blg
+paper/src/*.toc
+paper/src/*.fls
+paper/src/*.fdb_latexmk
+paper/src/*.synctex.gz
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

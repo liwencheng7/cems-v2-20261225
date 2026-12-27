@@ -1,0 +1,9 @@
+\begin{table*}[tp]\centering\small\begin{tabular}{@{}lrrrrrr@{}}\toprule
+&\multicolumn{3}{c}{COGMED} &\multicolumn{3}{c}{Wang}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-7}
+Budget & CEMS & Two branches & Ridge stack & CEMS & Two branches & Ridge stack\\\midrule
+25\% & \textbf{0.296} & 0.329 & 0.314 & \textbf{0.547} & 0.673 & 0.585\\
+50\% & \textbf{0.271} & 0.303 & 0.281 & \textbf{0.506} & 0.590 & 0.511\\
+100\% & \textbf{0.230} & 0.243 & 0.238 & 0.488 & 0.547 & \textbf{0.479}\\
+\bottomrule\end{tabular}
+\caption{Macro MAE by training-group budget with Qwen3-14B-AWQ using the full CEMS configuration (blended dual-mode scores, dual-logit gating, and ordinal residual adjustment). Two branches use the encoder and neighbors. The ridge stack fits unconstrained cross-trait Ridge ($\alpha{=}1$) over all $3D$ branch predictions. All variants use isotonic calibration. Bold marks the lowest MAE per dataset in each row.}\label{tab:budget}\end{table*}

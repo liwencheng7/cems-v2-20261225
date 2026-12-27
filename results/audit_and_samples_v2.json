@@ -1,0 +1,649 @@
+{
+  "audits": {
+    "qwen14_clean": {
+      "cogmed": {
+        "familiarity": {
+          "records": 671,
+          "passed": 671,
+          "echo": 0,
+          "rubric_copy": 0,
+          "repaired": 4,
+          "span_valid": 671
+        },
+        "meaningfulness": {
+          "records": 671,
+          "passed": 671,
+          "echo": 0,
+          "rubric_copy": 0,
+          "repaired": 0,
+          "span_valid": 671
+        },
+        "figurativeness": {
+          "records": 671,
+          "passed": 620,
+          "echo": 48,
+          "rubric_copy": 0,
+          "repaired": 54,
+          "span_valid": 670
+        },
+        "valence": {
+          "records": 671,
+          "passed": 665,
+          "echo": 6,
+          "rubric_copy": 0,
+          "repaired": 10,
+          "span_valid": 671
+        },
+        "difficulty_raw": {
+          "records": 671,
+          "passed": 671,
+          "echo": 0,
+          "rubric_copy": 0,
+          "repaired": 0,
+          "span_valid": 671
+        },
+        "imageability": {
+          "records": 671,
+          "passed": 669,
+          "echo": 0,
+          "rubric_copy": 0,
+          "repaired": 11,
+          "span_valid": 669
+        },
+        "naturalness": {
+          "records": 671,
+          "passed": 671,
+          "echo": 0,
+          "rubric_copy": 0,
+          "repaired": 0,
+          "span_valid": 671
+        }
+      },
+      "wang": {
+        "familiarity": {
+          "records": 356,
+          "passed": 356,
+          "echo": 0,
+          "rubric_copy": 0,
+          "repaired": 0,
+          "span_valid": 356
+        },
+        "meaningfulness": {
+          "records": 356,
+          "passed": 356,
+          "echo": 0,
+          "rubric_copy": 0,
+          "repaired": 0,
+          "span_valid": 356
+        },
+        "figurativeness": {
+          "records": 356,
+          "passed": 345,
+          "echo": 11,
+          "rubric_copy": 0,
+          "repaired": 11,
+          "span_valid": 356
+        }
+      }
+    },
+    "llama8_clean_self": {
+      "cogmed": {
+        "familiarity": {
+          "records": 671,
+          "passed": 664,
+          "echo": 0,
+          "rubric_copy": 7,
+          "repaired": 7,
+          "span_valid": 671
+        },
+        "meaningfulness": {
+          "records": 671,
+          "passed": 660,
+          "echo": 1,
+          "rubric_copy": 0,
+          "repaired": 15,
+          "span_valid": 671
+        },
+        "figurativeness": {
+          "records": 671,
+          "passed": 559,
+          "echo": 68,
+          "rubric_copy": 18,
+          "repaired": 336,
+          "span_valid": 643
+        },
+        "valence": {
+          "records": 671,
+          "passed": 668,
+          "echo": 0,
+          "rubric_copy": 0,
+          "repaired": 254,
+          "span_valid": 671
+        },
+        "difficulty_raw": {
+          "records": 671,
+          "passed": 671,
+          "echo": 0,
+          "rubric_copy": 0,
+          "repaired": 0,
+          "span_valid": 671
+        },
+        "imageability": {
+          "records": 671,
+          "passed": 648,
+          "echo": 0,
+          "rubric_copy": 0,
+          "repaired": 24,
+          "span_valid": 648
+        },
+        "naturalness": {
+          "records": 671,
+          "passed": 668,
+          "echo": 3,
+          "rubric_copy": 0,
+          "repaired": 170,
+          "span_valid": 671
+        }
+      },
+      "wang": {
+        "familiarity": {
+          "records": 356,
+          "passed": 352,
+          "echo": 0,
+          "rubric_copy": 4,
+          "repaired": 4,
+          "span_valid": 356
+        },
+        "meaningfulness": {
+          "records": 356,
+          "passed": 352,
+          "echo": 2,
+          "rubric_copy": 0,
+          "repaired": 7,
+          "span_valid": 356
+        },
+        "figurativeness": {
+          "records": 356,
+          "passed": 293,
+          "echo": 18,
+          "rubric_copy": 4,
+          "repaired": 115,
+          "span_valid": 316
+        }
+      }
+    },
+    "mistral7_clean_self": {
+      "cogmed": {
+        "familiarity": {
+          "records": 671,
+          "passed": 661,
+          "echo": 0,
+          "rubric_copy": 10,
+          "repaired": 11,
+          "span_valid": 671
+        },
+        "meaningfulness": {
+          "records": 671,
+          "passed": 671,
+          "echo": 0,
+          "rubric_copy": 0,
+          "repaired": 2,
+          "span_valid": 671
+        },
+        "figurativeness": {
+          "records": 671,
+          "passed": 655,
+          "echo": 0,
+          "rubric_copy": 14,
+          "repaired": 31,
+          "span_valid": 670
+        },
+        "valence": {
+          "records": 671,
+          "passed": 407,
+          "echo": 0,
+          "rubric_copy": 264,
+          "repaired": 265,
+          "span_valid": 671
+        },
+        "difficulty_raw": {
+          "records": 671,
+          "passed": 671,
+          "echo": 0,
+          "rubric_copy": 0,
+          "repaired": 0,
+          "span_valid": 671
+        },
+        "imageability": {
+          "records": 671,
+          "passed": 580,
+          "echo": 0,
+          "rubric_copy": 6,
+          "repaired": 91,
+          "span_valid": 586
+        },
+        "naturalness": {
+          "records": 671,
+          "passed": 520,
+          "echo": 0,
+          "rubric_copy": 151,
+          "repaired": 159,
+          "span_valid": 671
+        }
+      },
+      "wang": {
+        "familiarity": {
+          "records": 356,
+          "passed": 325,
+          "echo": 0,
+          "rubric_copy": 31,
+          "repaired": 35,
+          "span_valid": 356
+        },
+        "meaningfulness": {
+          "records": 356,
+          "passed": 356,
+          "echo": 0,
+          "rubric_copy": 0,
+          "repaired": 0,
+          "span_valid": 356
+        },
+        "figurativeness": {
+          "records": 356,
+          "passed": 356,
+          "echo": 0,
+          "rubric_copy": 0,
+          "repaired": 0,
+          "span_valid": 356
+        }
+      }
+    }
+  },
+  "samples": {
+    "cogmed": {
+      "cogmed_2_23": {
+        "text": "市场嗅潮流",
+        "fold": 0,
+        "traits": {
+          "familiarity": {
+            "gold_1_5": 3.73,
+            "card": {
+              "phrase_pattern": "common_daily",
+              "rare_component": "",
+              "usage_note": "该表达在新闻或商业语境中较为常见，用于形容对市场趋势的敏锐感知。"
+            },
+            "audit": {
+              "empty_explanation": false,
+              "errors": [],
+              "ev_ordinal": 0.95,
+              "ev_reliability": 1.0,
+              "is_echo": false,
+              "is_rubric_copy": false,
+              "passed": true,
+              "span_valid": true,
+              "uncertain": false
+            },
+            "dig_rub": 3.067609194691302,
+            "dig_ev": 3.6662454330550363,
+            "cnt_rub": 3.25,
+            "cnt_ev": 3.65
+          },
+          "meaningfulness": {
+            "gold_1_5": 4.23,
+            "card": {
+              "link_note": "“嗅”字本义为用鼻子闻气味，此处用作比喻，表示对市场趋势的敏锐感知，需通过比喻联想桥接，将“嗅”与“潮流”之间的",
+              "paraphrase": "对市场趋势有敏锐的感知",
+              "semantic_link": "figurative_bridge"
+            },
+            "audit": {
+              "empty_explanation": false,
+              "errors": [],
+              "ev_ordinal": 0.6,
+              "ev_reliability": 1.0,
+              "is_echo": false,
+              "is_rubric_copy": false,
+              "passed": true,
+              "span_valid": true,
+              "uncertain": false
+            },
+            "dig_rub": 3.6155105801646683,
+            "dig_ev": 4.029527460156859,
+            "cnt_rub": 3.85,
+            "cnt_ev": 4.15
+          },
+          "figurativeness": {
+            "gold_1_5": 3.2,
+            "card": {
+              "clue": "市场像生物一样有嗅觉，能感知潮流",
+              "domain_conflict": true,
+              "figurative_level": "novel_metaphor",
+              "mapping": "生物感官→市场能力",
+              "trigger": "嗅"
+            },
+            "audit": {
+              "empty_explanation": false,
+              "errors": [],
+              "ev_ordinal": 0.95,
+              "ev_reliability": 1.0,
+              "is_echo": false,
+              "is_rubric_copy": false,
+              "passed": true,
+              "span_valid": true,
+              "uncertain": false
+            },
+            "dig_rub": 3.000080931716139,
+            "dig_ev": 3.7411511098895396,
+            "cnt_rub": 2.85,
+            "cnt_ev": 3.28
+          },
+          "valence": {
+            "gold_1_5": 3.24,
+            "card": {
+              "affect_note": "负面感官修饰中性‘市场’整体偏负面",
+              "cue_word": "嗅",
+              "head_affect": "neutral",
+              "modifier_affect": "negative"
+            },
+            "audit": {
+              "empty_explanation": false,
+              "errors": [],
+              "ev_ordinal": 0.15,
+              "ev_reliability": 1.0,
+              "is_echo": false,
+              "is_rubric_copy": false,
+              "passed": true,
+              "span_valid": true,
+              "uncertain": false
+            },
+            "dig_rub": 3.003615289119814,
+            "dig_ev": 2.953255842961158,
+            "cnt_rub": 2.95,
+            "cnt_ev": 2.85
+          },
+          "difficulty_raw": {
+            "gold_1_5": 4.23,
+            "card": {
+              "cognitive_step": "familiar_idiom",
+              "reasoning_note": "需将‘嗅’与‘嗅觉’关联，并联想到‘嗅到趋势’的常见比喻用法。"
+            },
+            "audit": {
+              "empty_explanation": false,
+              "errors": [],
+              "ev_ordinal": 0.65,
+              "ev_reliability": 1.0,
+              "is_echo": false,
+              "is_rubric_copy": false,
+              "passed": true,
+              "span_valid": true,
+              "uncertain": false
+            },
+            "dig_rub": 4.0044559980307355,
+            "dig_ev": 4.005646036610341,
+            "cnt_rub": 4.15,
+            "cnt_ev": 4.15
+          },
+          "imageability": {
+            "gold_1_5": 3.91,
+            "card": {
+              "head_concreteness": "concrete_object_scene",
+              "modifier_modality": "odor_taste_sensory",
+              "scene_note": "市场中弥漫着某种气味，可能与商品、人群或环境有关，嗅觉感知清晰",
+              "sensory_word": "嗅"
+            },
+            "audit": {
+              "empty_explanation": false,
+              "errors": [],
+              "ev_ordinal": 0.95,
+              "ev_reliability": 1.0,
+              "is_echo": false,
+              "is_rubric_copy": false,
+              "passed": true,
+              "span_valid": true,
+              "uncertain": false
+            },
+            "dig_rub": 3.798350749619313,
+            "dig_ev": 4.274678723885199,
+            "cnt_rub": 3.55,
+            "cnt_ev": 4.05
+          },
+          "naturalness": {
+            "gold_1_5": 4.06,
+            "card": {
+              "collocation_note": "该表达在现代汉语中较为生硬，'嗅'字通常用于嗅觉相关的动作，与'潮流'搭配缺乏直接语义关联，整体搭配不够自然。",
+              "register": "odd_unnatural"
+            },
+            "audit": {
+              "empty_explanation": false,
+              "errors": [],
+              "ev_ordinal": 0.1,
+              "ev_reliability": 1.0,
+              "is_echo": false,
+              "is_rubric_copy": false,
+              "passed": true,
+              "span_valid": true,
+              "uncertain": false
+            },
+            "dig_rub": 3.608647690403312,
+            "dig_ev": 2.98505623512421,
+            "cnt_rub": 3.5,
+            "cnt_ev": 3.15
+          }
+        }
+      }
+    },
+    "wang": {
+      "wang_001_novel_metaphor": {
+        "text": "忧伤是花朵",
+        "fold": 3,
+        "traits": {
+          "familiarity": {
+            "gold_1_5": 1.853333333333333,
+            "card": {
+              "phrase_pattern": "novel_or_rare",
+              "rare_component": "忧伤是花朵",
+              "usage_note": "该表达在文学语境中偶见，日常交流中极少使用。"
+            },
+            "audit": {
+              "empty_explanation": false,
+              "errors": [],
+              "ev_ordinal": 0.1,
+              "ev_reliability": 1.0,
+              "is_echo": false,
+              "is_rubric_copy": false,
+              "passed": true,
+              "span_valid": true,
+              "uncertain": false
+            },
+            "dig_rub": 2.9971120340514057,
+            "dig_ev": 2.531197651455204,
+            "cnt_rub": 2.15,
+            "cnt_ev": 2.15
+          },
+          "meaningfulness": {
+            "gold_1_5": 2.654320987654321,
+            "card": {
+              "link_note": "“忧伤”与“花朵”之间存在概念冲突或难解的关系，因为忧伤是一种情绪状态，而花朵是植物，二者在字面意义上不相容，需",
+              "paraphrase": "忧伤被比喻为花朵",
+              "semantic_link": "figurative_bridge"
+            },
+            "audit": {
+              "empty_explanation": false,
+              "errors": [],
+              "ev_ordinal": 0.6,
+              "ev_reliability": 1.0,
+              "is_echo": false,
+              "is_rubric_copy": false,
+              "passed": true,
+              "span_valid": true,
+              "uncertain": false
+            },
+            "dig_rub": 3.00609485976011,
+            "dig_ev": 3.0002341158138184,
+            "cnt_rub": 3.5,
+            "cnt_ev": 2.85
+          },
+          "figurativeness": {
+            "gold_1_5": 4.492753623188405,
+            "card": {
+              "clue": "忧伤与花朵属于不同范畴，但通过隐喻建立联系",
+              "domain_conflict": true,
+              "figurative_level": "novel_metaphor",
+              "mapping": "花朵→忧伤",
+              "trigger": "忧伤是花朵"
+            },
+            "audit": {
+              "empty_explanation": false,
+              "errors": [],
+              "ev_ordinal": 0.95,
+              "ev_reliability": 1.0,
+              "is_echo": false,
+              "is_rubric_copy": false,
+              "passed": true,
+              "span_valid": true,
+              "uncertain": false
+            },
+            "dig_rub": 3.7072305261891008,
+            "dig_ev": 4.2222779021503465,
+            "cnt_rub": 4.55,
+            "cnt_ev": 4.43
+          }
+        }
+      },
+      "wang_001_literal": {
+        "text": "桃花是花朵",
+        "fold": 3,
+        "traits": {
+          "familiarity": {
+            "gold_1_5": 4.359999999999999,
+            "card": {
+              "phrase_pattern": "common_daily",
+              "rare_component": "",
+              "usage_note": "该表达在日常口语和基础教育中常见。"
+            },
+            "audit": {
+              "empty_explanation": false,
+              "errors": [],
+              "ev_ordinal": 0.95,
+              "ev_reliability": 1.0,
+              "is_echo": false,
+              "is_rubric_copy": false,
+              "passed": true,
+              "span_valid": true,
+              "uncertain": false
+            },
+            "dig_rub": 4.8392785505888165,
+            "dig_ev": 4.999860714429764,
+            "cnt_rub": 4.85,
+            "cnt_ev": 4.5
+          },
+          "meaningfulness": {
+            "gold_1_5": 4.43859649122807,
+            "card": {
+              "link_note": "“桃花”是具体名词，指一种植物的花；“是”为判断动词；“花朵”是上位概念，指植物的花的统称。两者之间存在直接的从",
+              "paraphrase": "桃花属于花朵的一种",
+              "semantic_link": "direct_literal"
+            },
+            "audit": {
+              "empty_explanation": false,
+              "errors": [],
+              "ev_ordinal": 0.95,
+              "ev_reliability": 1.0,
+              "is_echo": false,
+              "is_rubric_copy": false,
+              "passed": true,
+              "span_valid": true,
+              "uncertain": false
+            },
+            "dig_rub": 4.981982280539715,
+            "dig_ev": 4.999984777802564,
+            "cnt_rub": 4.25,
+            "cnt_ev": 4.65
+          },
+          "figurativeness": {
+            "gold_1_5": 1.0459770114942528,
+            "card": {
+              "clue": "桃花属于花朵这一字面范畴，因此是直接的分类陈述。",
+              "domain_conflict": false,
+              "figurative_level": "literal",
+              "mapping": "无",
+              "trigger": "桃花是花朵"
+            },
+            "audit": {
+              "empty_explanation": false,
+              "errors": [],
+              "ev_ordinal": 0.0,
+              "ev_reliability": 1.0,
+              "is_echo": false,
+              "is_rubric_copy": false,
+              "passed": true,
+              "span_valid": true,
+              "uncertain": false
+            },
+            "dig_rub": 2.8706289204521336,
+            "dig_ev": 1.0000985385623298,
+            "cnt_rub": 1.1,
+            "cnt_ev": 1.25
+          }
+        }
+      }
+    },
+    "wang_appendix_d": {
+      "wang_018_novel_metaphor": {
+        "text": "皮肤是盔甲",
+        "fold": 1,
+        "gold_1_7": 5.282608695652174,
+        "cnt_rub_1_7": 1.5250000000000001,
+        "cnt_ev_1_7": 2.2750000000000004,
+        "card": {
+          "clue": "皮肤和盔甲都具有保护身体的功能，因此存在功能上的相似性，属于跨域映射。",
+          "domain_conflict": true,
+          "figurative_level": "novel_metaphor",
+          "mapping": "盔甲→皮肤",
+          "trigger": "皮肤是盔甲"
+        }
+      },
+      "wang_018_novel_simile": {
+        "text": "皮肤像盔甲",
+        "fold": 1,
+        "gold_1_7": 4.9,
+        "cnt_rub_1_7": 5.275,
+        "cnt_ev_1_7": 5.275,
+        "card": {
+          "clue": "皮肤与盔甲在功能和属性上存在差异，但通过'像'字建立比喻关系。",
+          "domain_conflict": true,
+          "figurative_level": "simile",
+          "mapping": "盔甲→皮肤",
+          "trigger": "像盔甲"
+        }
+      },
+      "wang_018_literal": {
+        "text": "这种服装是盔甲",
+        "fold": 1,
+        "gold_1_7": 1.793103448275862,
+        "cnt_rub_1_7": 1.5250000000000001,
+        "cnt_ev_1_7": 1.75,
+        "card": {
+          "clue": "服装与盔甲在功能和形态上存在差异，但通过隐喻映射强调其保护性或限制性。",
+          "domain_conflict": true,
+          "figurative_level": "novel_metaphor",
+          "mapping": "盔甲→服装",
+          "trigger": "盔甲"
+        }
+      },
+      "wang_074_novel_metaphor": {
+        "text": "婚外情是胡椒",
+        "fold": 1,
+        "gold_1_7": 6.275862068965516,
+        "cnt_rub_1_7": 5.199999999999999,
+        "cnt_ev_1_7": 5.005,
+        "card": {
+          "clue": "胡椒通常指一种调味品，具有刺激性，与婚外情的隐秘、刺激或负面特质可能产生关联，但该表达并非常见隐喻或明喻，属于新颖跨域隐喻。",
+          "domain_conflict": true,
+          "figurative_level": "novel_metaphor",
+          "mapping": "调味品→婚外情",
+          "trigger": "胡椒"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,37 @@
+\section{Experimental Setup}
+\label{sec:setup}
+
+\subsection{Datasets and Splits}
+\begin{table}[t]
+\centering\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Dataset & Items & Groups & Scale & Traits \\
+\midrule
+COGMED & 671 & 671 & 1--5 & 7 \\
+Wang & 356 & 120 & 1--7 & 3 \\
+\bottomrule
+\end{tabular}
+\caption{Chinese norming collections. Each group is assigned to one outer fold.}
+\label{tab:datasets}
+\end{table}
+\input{tables/main}
+
+
+We evaluate on two Mandarin norming studies (Table~\ref{tab:datasets}). COGMED \citep{huang2024cogmed} covers smell and taste phrases rated for familiarity, meaningfulness, metaphoricity, valence, difficulty, imageability, and naturalness. We retain the original direction of difficulty. From \citet{wang2022normed}, we use the novel metaphors, similes, and literal sentences for which we could reconstruct mean ratings on the first three traits.
+
+\label{sec:protocol}
+We keep each Wang lexical family in a single outer fold. Within each of five outer training splits, four inner folds yield out-of-fold predictions for fitting fusion, residual correction, and calibration. We exclude inner validation items from encoder training and both retrieval pools.
+
+\subsection{Baselines and Controls}
+We compare against the supervised encoder before and after isotonic calibration. Rubric-only scoring, AutoSCORE \citep{wang2026autoscore}, and RULERS \citep{hong2026rulers} use the same five rated examples as CEMS. Within each backbone, AutoSCORE scores the same verified evidence card directly. RULERS uses a checklist with either isotonic calibration or ridge regression and quantile mapping.
+
+Our MAJ-EVAL adaptation \citep{chen2026maj} gives three judges no rated examples. We calibrate their mean judgments separately before and after up to three rounds of debate (Appendix~\ref{app:debate}).
+
+\input{tables/ablation}
+\subsection{Evaluation Metrics}
+We report mean absolute error (MAE) on the original scale as our primary metric and Spearman's $\rho$ for ranking. We also measure root mean squared error (RMSE) and, on rounded ratings, quadratic weighted kappa (QWK). We pool held-out predictions and average metrics equally across traits. Paired 95\% intervals use 2,000 bootstrap samples of phrases or sentence families.
+
+\subsection{Implementation Details}
+We use Qwen3-14B-AWQ \citep{yang2025qwen3}, Llama-3.1-8B-Instruct \citep{dubey2024llama3}, and Mistral-7B-Instruct-v0.3 \citep{jiang2023mistral7b}, holding the backbone fixed across all agents and judges within each comparison. We use Qwen for ablations. BGE-large-zh-v1.5 \citep{xiao2024cpack} supplies frozen retrieval embeddings and a separately fine-tuned regressor (Appendix~\ref{app:repro}).

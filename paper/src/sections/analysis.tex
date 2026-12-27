@@ -1,0 +1,13 @@
+\section{Further Analysis with Qwen3-14B}
+\label{sec:analysis}
+
+\subsection{Agreement among Judges}
+For the market phrase in Figure~\ref{fig:framework}, the MAJ-EVAL judges' initial mean of $3.33$ lay closer to the human mean ($3.20$) than their unanimous post-debate rating ($3.00$). Unanimity removes intermediate values preserved by averaging. By contrast, CEMS integrates audited linguistic cues, five rated anchors, local neighbors, and a trained encoder to predict $3.27$ on metaphoricity (error $0.07$).
+
+\subsection{Trait-Level Effects of Evidence}
+Separating descriptive linguistic facets from premature verdict labels eliminates the cross-trait interference observed with generic or coarse-label extraction. After full fusion with Qwen3-14B-AWQ, CEMS lowers error on all seven COGMED traits and all three Wang traits relative to the no-evidence digit fusion baseline (\texttt{dig\_rub\_v1\_iso}; Table~\ref{tab:traits}). The largest reductions occur on metaphoricity ($-0.030$ on COGMED, $-0.035$ on Wang), familiarity ($-0.021$ on COGMED, $-0.101$ on Wang), and meaningfulness ($-0.044$ on Wang). Across traits, macro Spearman's $\rho$ improves by $+0.0230$ on COGMED (95\% CI $[+0.0114,+0.0352]$) and $+0.0506$ on Wang ($[+0.0285,+0.0732]$).
+
+\paragraph{Evidence reliability and self-repair.}
+Deterministic auditing separates valid surface cues from low-information outputs (Table~\ref{tab:audit}). With Qwen3-14B-AWQ, zero cards copy the rubric on either dataset; all $54$ COGMED echoes occur on figurativeness ($48$) or valence ($6$), yielding overall pass rates of $98.7\%$ (COGMED) and $99.0\%$ (Wang) after targeted one-shot repair ($79$ and $11$ cards repaired). Llama-3.1-8B achieves $96.6\%$ and $93.4\%$ pass rates (up from $29.7\%$ and $6.9\%$ verbatim quote coverage under the earlier pipeline) after $806$ and $126$ repairs. Mistral-7B-v0.3 reaches $97.1\%$ on Wang and $88.7\%$ on COGMED, with remaining failures concentrated on COGMED valence and naturalness rubric copying.
+
+Appendix~\ref{sec:cases} illustrates how verified evidence and encoder signals interact on closely matched literal and figurative sentences.

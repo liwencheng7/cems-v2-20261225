@@ -1,0 +1,36 @@
+\begin{table*}[t]
+\centering\small
+\renewcommand{\arraystretch}{0.92}
+\setlength{\tabcolsep}{8pt}
+\begin{tabular}{@{}llrrrr@{}}\toprule
+Backbone & Method & \multicolumn{2}{c}{COGMED} & \multicolumn{2}{c}{Wang}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+ & & MAE $\downarrow$ & $\rho\uparrow$ & MAE $\downarrow$ & $\rho\uparrow$\\
+\midrule
+Qwen3-14B-AWQ & Rubric only & 0.3710 & 0.4838 & 0.7557 & 0.5940\\
+ & AutoSCORE & 0.2676 & 0.7201 & 0.5185 & 0.7667\\
+ & RULERS & 0.2796 & 0.7130 & 0.5754 & 0.7143\\
+ & RULERS + Ridge--Quantile & 0.3114 & 0.6950 & 0.6335 & 0.7407\\
+ & MAJ-EVAL (independent) & 0.3571 & 0.4883 & 0.5921 & 0.6761\\
+ & MAJ-EVAL (debate) & 0.3711 & 0.4208 & 0.6273 & 0.6169\\
+ & \textbf{CEMS} & \textbf{0.2296} & \textbf{0.7959} & \textbf{0.4881} & \textbf{0.7775}\\
+\midrule
+Llama-3.1-8B & Rubric only & 0.3738 & 0.4284 & 0.8197 & 0.5318\\
+ & AutoSCORE & 0.3305 & 0.5903 & 0.7529 & 0.6272\\
+ & RULERS & 0.4071 & 0.3902 & 0.9674 & 0.4398\\
+ & RULERS + Ridge--Quantile & 0.4797 & 0.4591 & 0.7500 & 0.6500\\
+ & MAJ-EVAL (independent) & 0.4355 & 0.2553 & 0.9447 & 0.4069\\
+ & MAJ-EVAL (debate) & 0.4536 & 0.1823 & 0.9664 & 0.4112\\
+ & \textbf{CEMS} & \textbf{0.2392} & \textbf{0.7743} & \textbf{0.5233} & \textbf{0.7387}\\
+\midrule
+Mistral-7B-v0.3 & Rubric only & 0.4485 & 0.2274 & 1.1073 & 0.3406\\
+ & AutoSCORE & 0.3133 & 0.6045 & 0.7371 & 0.6186\\
+ & RULERS & 0.4320 & 0.3278 & 1.1301 & 0.3631\\
+ & RULERS + Ridge--Quantile & 0.5277 & 0.3440 & 1.0181 & 0.5028\\
+ & MAJ-EVAL (independent) & 0.4185 & 0.2645 & 0.8863 & 0.4210\\
+ & MAJ-EVAL (debate) & 0.4233 & 0.2421 & 0.8818 & 0.4234\\
+ & \textbf{CEMS} & \textbf{0.2446} & \textbf{0.7603} & \textbf{0.5408} & \textbf{0.7170}\\
+\bottomrule\end{tabular}
+\caption{Held-out MAE and Spearman's $\rho$, averaged over traits on COGMED (1--5) and Wang (1--7). Each block uses one backbone for all agent roles: AutoSCORE and CEMS share the same V2 audited evidence cards, while Rubric only, RULERS, and MAJ-EVAL follow the single-mode baseline protocol. All methods use per-trait isotonic calibration except RULERS + Ridge--Quantile. Bold marks the best score in each block.}
+\label{tab:main}
+\end{table*}

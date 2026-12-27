@@ -1,0 +1,44 @@
+\documentclass[11pt]{article}
+\usepackage[review]{acl}
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+\IfFontExistsTF{Microsoft YaHei}{\newfontfamily\hanfont{Microsoft YaHei}}{\newfontfamily\hanfont{Noto Sans CJK SC}}
+\newcommand{\han}[1]{{\hanfont #1}}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,booktabs,enumitem,graphicx,tabularx}
+\AtBeginDocument{\frenchspacing\lefthyphenmin=2\righthyphenmin=3}
+\newcommand{\CEMS}{CEMS}
+
+\title{CEMS: Evidence-Guided Multi-Agent Scoring with\\Adaptive Fusion for Chinese Figurative Language}
+
+\author{Anonymous ACL submission}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Human judgments of figurative language encompass multiple dimensions, including metaphoricity, familiarity, and meaningfulness. While large language models (LLMs) have shown promise in predicting these judgments, their accuracy varies considerably across dimensions. Different dimensions rely on distinct linguistic cues, and premature score-like labels generated without anchor calibration can distort predictions. To address these challenges, we propose Calibrated Evidence-Guided Multidimensional Scoring (CEMS), a multi-agent framework that pairs trait-specialized linguistic evidence extraction with anchored dual-mode scoring and quality-aware adaptive fusion. An Evidence Agent produces verified, compositional descriptors without seeing ratings, while a Scoring Agent integrates these descriptors with five retrieved human-rated examples to emit both a rating distribution and a continuous estimate. An evidence-quality-aware dual-logit gate then combines the agent prediction with semantic neighbors and a supervised encoder using predictive uncertainty, verified evidence reliability, semantic similarity, and neighbor dispersion, followed by cross-trait residual learning and isotonic calibration. Experiments on two Chinese figurative language datasets across three LLM backbones show that CEMS reduces mean absolute error by 13\% and 21\% relative to a calibrated encoder with Qwen3-14B-AWQ, yields the best MAE and Spearman's $\rho$ in every backbone block, and substantially increases verified evidence-card reliability and net agent gains across both datasets.
+\end{abstract}
+
+\input{sections/introduction}
+\input{sections/related_work}
+\input{sections/method}
+\input{sections/setup}
+\input{sections/results}
+\input{sections/discussion}
+
+\bibliography{references}
+
+\clearpage
+\appendix
+\makeatletter
+\setlength{\@dblfptop}{0pt}
+\setlength{\@dblfpsep}{10pt}
+\setlength{\@dblfpbot}{0pt plus 1fil}
+\makeatother
+\setcounter{dbltopnumber}{5}
+\input{sections/analysis}
+\input{sections/appendix}
+
+\end{document}
